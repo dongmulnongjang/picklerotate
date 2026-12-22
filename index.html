@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PickleRotate — Free Pickleball Round-Robin Generator & Club Night Planner (offline)</title>
+<meta name="description" content="PickleRotate Free — offline pickleball doubles rotation generator for club nights. Add players, set courts and rounds, get a fair schedule with fresh partners and even sit-outs. Free edition: up to 8 players, 2 courts, 5 rounds. No signup, no upload, no subscription.">
+<meta name="color-scheme" content="dark light">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('picklerotate.free.theme')||'dark');}catch(e){}</script>
+<style>
+/* ============================================================
+   PickleRotate — Club Kit · offline single-file app styles
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.45;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+p{margin:0}
+[hidden]{display:none !important}
+
+:root[data-theme="dark"]{
+  --bg:#0a1322;
+  --bg-grad:radial-gradient(1100px 480px at 82% -10%,rgba(201,242,74,.12),transparent 60%),radial-gradient(900px 420px at -10% 10%,rgba(61,165,255,.13),transparent 60%),#0a1322;
+  --panel:#111d33;
+  --panel2:#17263f;
+  --panel3:#1d3050;
+  --line:#22334f;
+  --line2:#2c4366;
+  --text:#eaf2ff;
+  --muted:#9db0cc;
+  --dim:#7086a6;
+  --accent:#c9f24a;
+  --accent-2:#8fdc1f;
+  --accent-ink:#0a1420;
+  --accent-soft:rgba(201,242,74,.22);
+  --blue:#57aefc;
+  --blue-soft:rgba(87,174,252,.15);
+  --red:#ff7272;
+  --red-soft:rgba(255,114,114,.14);
+  --amber:#ffbe55;
+  --amber-soft:rgba(255,190,85,.14);
+  --green:#58e08f;
+  --green-soft:rgba(88,224,143,.13);
+  --violet:#b39bff;
+  --violet-soft:rgba(179,155,255,.15);
+  --shadow:0 14px 44px rgba(0,0,0,.42);
+  --topbar:rgba(10,19,34,.86);
+}
+:root[data-theme="light"]{
+  --bg:#f2f6fb;
+  --bg-grad:radial-gradient(1100px 480px at 82% -10%,rgba(150,205,20,.20),transparent 60%),radial-gradient(900px 420px at -10% 10%,rgba(61,140,240,.12),transparent 60%),#f2f6fb;
+  --panel:#ffffff;
+  --panel2:#f1f5fb;
+  --panel3:#e7eefa;
+  --line:#d9e2ef;
+  --line2:#c3d0e3;
+  --text:#12213a;
+  --muted:#4f6282;
+  --dim:#6d7f9c;
+  --accent:#4f7a00;
+  --accent-2:#5d8f00;
+  --accent-ink:#0f1f00;
+  --accent-bg:#bfe834;
+  --accent-soft:rgba(120,170,0,.18);
+  --blue:#1f74d6;
+  --blue-soft:rgba(31,116,214,.11);
+  --red:#d63c3c;
+  --red-soft:rgba(214,60,60,.10);
+  --amber:#b26a00;
+  --amber-soft:rgba(190,120,0,.12);
+  --green:#12894b;
+  --green-soft:rgba(18,137,75,.11);
+  --violet:#6a4fd6;
+  --violet-soft:rgba(106,79,214,.12);
+  --shadow:0 12px 34px rgba(30,50,90,.14);
+  --topbar:rgba(255,255,255,.88);
+}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .tab-on-accent{background:var(--accent);color:var(--accent-ink)}
+:root[data-theme="light"] .btn.primary{background:var(--accent-bg);border-color:var(--accent-bg);color:#152400}
+
+body{background:var(--bg-grad);background-attachment:fixed}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--topbar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{color:var(--accent);flex:0 0 auto}
+.brandtext{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.brandname{font-weight:850;font-size:17px;letter-spacing:-.02em}
+.brandsub{font-size:9.5px;letter-spacing:.22em;color:var(--muted);font-weight:800}
+.top-actions{display:flex;align-items:center;gap:8px}
+.plan-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.plan-badge.pro{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line2);background:var(--panel);color:var(--text);cursor:pointer;flex:0 0 auto}
+.iconbtn:hover{border-color:var(--accent)}
+
+/* ---------- wrap / tabs ---------- */
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px 70px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none;-ms-overflow-style:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:750;font-size:13px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--panel2);border-color:var(--line2);color:var(--text)}
+.tab .lockmini{font-size:11px;opacity:.8}
+
+/* ---------- panels / layout ---------- */
+.tab-panel{display:none;padding-top:12px}
+.tab-panel.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.panel + .panel{margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:880px){.grid2{grid-template-columns:1.02fr .98fr}}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{font-size:16px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.hint{color:var(--muted);font-size:12px}
+.note{color:var(--dim);font-size:11.5px;margin-top:10px;line-height:1.5}
+.count{font-size:12px;font-weight:750;color:var(--muted);background:var(--panel2);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.count.over{color:var(--amber);border-color:var(--amber)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+/* ---------- fields ---------- */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;min-width:0}
+.field>span{font-size:11.5px;font-weight:750;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}
+.field input[type=text],.field input[type=number],.field input[type=time],.field select,.field textarea,textarea,input[type=text],input[type=time],select{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);outline:none}
+textarea{min-height:96px;resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.spread{justify-content:space-between}
+.row.between{justify-content:space-between}
+.grow{flex:1 1 auto;min-width:0}
+
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1 1 0;min-height:38px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-weight:750;font-size:12.5px;cursor:pointer;padding:0 8px}
+.seg button.on{background:var(--panel3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+
+.steppers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.stepper{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.stepper>span{font-size:11px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.stepper .srow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stepper .srow b{font-size:19px;font-weight:850;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.stepbtn{width:40px;height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:19px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.stepbtn:hover{border-color:var(--accent)}
+.stepbtn:active{transform:scale(.96)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 15px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:750;font-size:13.5px;cursor:pointer;text-decoration:none;white-space:nowrap;line-height:1.15}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:850}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:34px;padding:0 11px;font-size:12.5px;border-radius:9px}
+.btn.big{min-height:52px;font-size:16px;padding:0 26px;border-radius:14px}
+.btn.danger{color:var(--red);border-color:var(--red-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+
+/* ---------- setup: player list ---------- */
+.pastebox{background:var(--panel2);border:1px dashed var(--line2);border-radius:12px;padding:10px;margin-bottom:10px}
+.pastebox textarea{background:var(--panel);margin-bottom:8px}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto;padding-right:2px}
+.prow{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:5px 6px 5px 10px;min-width:0}
+.pnum{width:20px;font-size:11.5px;font-weight:800;color:var(--dim);text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.pname{flex:1 1 auto;min-width:60px;min-height:38px;border:1px solid transparent;background:transparent;font-weight:700;font-size:14px;padding:4px 6px;border-radius:8px}
+.pname:hover{border-color:var(--line2)}
+.pname:focus{background:var(--panel);border-color:var(--accent)}
+.prate{flex:0 0 auto;width:58px;min-height:36px;padding:0 6px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:12.5px;font-weight:750;text-align:center}
+.pgender{flex:0 0 auto;width:38px;min-height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:12px;font-weight:850;cursor:pointer;color:var(--text)}
+.pgender.m{color:var(--blue);border-color:var(--blue)}
+.pgender.w{color:var(--violet);border-color:var(--violet)}
+.palways{flex:0 0 auto;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:11px;font-weight:800;cursor:pointer;color:var(--dim);letter-spacing:.02em}
+.palways.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.pdel{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dim);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pdel:hover{color:var(--red);border-color:var(--red-soft)}
+.empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line2);border-radius:12px;background:var(--panel2)}
+.empty b{color:var(--text)}
+
+.genbar{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.geninfo{font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.geninfo b{color:var(--text)}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.tgl{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;user-select:none;color:var(--muted)}
+.tgl input{accent-color:var(--accent);width:15px;height:15px}
+.tgl.on{color:var(--text);border-color:var(--line2)}
+
+/* ---------- rounds ---------- */
+.rounds-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.rounds-head h2{font-size:18px;font-weight:850}
+.rounds-actions{display:flex;gap:8px;flex-wrap:wrap}
+.roundpills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.roundpills::-webkit-scrollbar{display:none}
+.rpill{flex:0 0 auto;min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+.rpill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rpill.played{color:var(--text)}
+.roundtitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.roundtitle h3{font-size:16px;font-weight:850;display:flex;align-items:center;gap:8px}
+.roundtitle .rhint{font-size:12px;color:var(--muted)}
+.rnd-courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.court{background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:12px;min-width:0}
+.court-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:850;margin-bottom:8px}
+.court-h .cteam{letter-spacing:0;text-transform:none;font-weight:700;font-size:11.5px;color:var(--dim)}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.team{display:flex;flex-direction:column;gap:6px;min-width:0}
+.team-l{font-size:10px;color:var(--dim);font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.vs{align-self:center;font-size:10.5px;font-weight:850;color:var(--dim);padding-top:16px;letter-spacing:.08em}
+.pchip{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:inherit;font-weight:750;font-size:13.5px;text-align:left;cursor:pointer;width:100%;min-width:0}
+.pchip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip .rk{flex:0 0 auto;font-size:11px;color:var(--muted);font-weight:700;background:var(--panel2);border:1px solid var(--line);padding:1px 6px;border-radius:99px}
+.pchip:hover{border-color:var(--accent)}
+.pchip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-soft)}
+.pchip.benchchip{width:auto;display:inline-flex;min-height:38px;padding:5px 10px;font-size:12.5px}
+.bench{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.bench .blabel{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;color:var(--dim);margin-right:2px}
+.bench.empty-bench{color:var(--green)}
+.roundnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.roundnav .lbl{font-size:12.5px;color:var(--muted);font-weight:700}
+
+/* ---------- fairness ---------- */
+.fair-hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+@media(max-width:560px){.fair-hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.ring{position:relative;width:136px;height:136px;flex:0 0 auto}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring .rbg{stroke:var(--panel3)}
+.ring .rfg{stroke:var(--accent);transition:stroke-dashoffset .5s ease}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .num b{font-size:34px;font-weight:850;font-variant-numeric:tabular-nums}
+.ring .num span{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.12em;margin-top:3px}
+.fair-title{font-size:24px;font-weight:850;letter-spacing:-.02em;margin-bottom:2px}
+.fair-sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 44px;gap:8px;align-items:center;font-size:12px}
+.bar-row .bl{color:var(--muted);font-weight:700}
+.bar-row .bv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--panel3);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent);width:0;transition:width .4s ease}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat .sl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.stat b{display:block;font-size:21px;font-weight:850;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat small{color:var(--muted);font-size:11px}
+.alerts{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.alert{display:flex;gap:8px;align-items:flex-start;background:var(--amber-soft);border:1px solid rgba(255,190,85,.35);border-radius:10px;padding:8px 11px;font-size:12.5px;color:var(--text)}
+.alert.ok{background:var(--green-soft);border-color:rgba(88,224,143,.35)}
+.alert.red{background:var(--red-soft);border-color:rgba(255,114,114,.4)}
+.alert .ai{flex:0 0 auto;font-weight:900}
+.tbl-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+table.tbl th,table.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800;background:var(--panel2)}
+table.tbl th.l,table.tbl td.l{text-align:left}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl td.good{color:var(--green);font-weight:750}
+table.tbl td.bad{color:var(--amber);font-weight:750}
+table.tbl td.warn{color:var(--red);font-weight:750}
+.matrix-wrap{margin-top:14px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.mx{border-collapse:collapse;font-size:11px;min-width:480px}
+table.mx th,table.mx td{padding:5px 6px;border:1px solid var(--line);text-align:center;min-width:30px;font-variant-numeric:tabular-nums}
+table.mx th{background:var(--panel2);color:var(--muted);font-weight:800;position:sticky;top:0}
+table.mx td.z{color:var(--dim)}
+table.mx td.r2{background:var(--amber-soft);color:var(--amber);font-weight:800}
+table.mx td.diag{background:var(--panel3)}
+
+/* ---------- print & kit ---------- */
+.lockpanel{max-width:640px;margin:10px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 22px}
+.lockpanel .lockicon{width:56px;height:56px;margin:0 auto 10px;border-radius:16px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lockpanel h2{font-size:21px;font-weight:850;margin-bottom:6px}
+.lockpanel p.lead{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.kitlist{list-style:none;padding:0;margin:0 auto 16px;max-width:520px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.kitlist li{display:flex;gap:8px;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.kitlist li b{color:var(--text)}
+.kitlist .ki{color:var(--accent);font-weight:900}
+.kit-layout{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:980px){.kit-layout{grid-template-columns:320px 1fr;align-items:start}}
+.kit-side h3{font-size:13px;font-weight:800;margin-bottom:8px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.kit-side .btn{margin:0 6px 6px 0}
+.kit-footnote{margin-top:10px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.preview-head .pt{font-weight:800;font-size:13px}
+.print-preview{max-height:78vh;overflow:auto;background:var(--panel3);border-radius:12px;padding:14px}
+.pr-foot-note{font-size:11px;color:#5b6a84;margin-top:12px;border-top:1px solid #c9d4e4;padding-top:6px}
+.sess-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:6px;font-size:12.5px}
+.sess-item b{font-weight:750}
+.sess-item small{display:block;color:var(--dim);font-size:10.5px}
+.sess-item .sa{display:flex;gap:4px}
+
+/* ---------- about / help ---------- */
+.about-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:880px){.about-grid{grid-template-columns:1fr 1fr}}
+.about-grid .panel{margin-top:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.kv dt{color:var(--muted);font-weight:750}
+.kv dd{margin:0}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+table.cmp th,table.cmp td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.cmp th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+table.cmp td.c{text-align:center;font-weight:800}
+table.cmp td.y{color:var(--green)}
+table.cmp td.n{color:var(--dim)}
+.faq{margin-top:4px}
+.faq details{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:6px;background:var(--panel2)}
+.faq summary{cursor:pointer;font-weight:750;font-size:13px}
+.faq p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.pricebox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:460px){.pricebox{grid-template-columns:1fr}}
+.price{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px}
+.price b{display:block;font-size:26px;font-weight:850;color:var(--accent);letter-spacing:-.02em}
+.price span{font-size:11.5px;color:var(--muted)}
+.price ul{margin:8px 0 0;padding-left:16px;font-size:12px;color:var(--muted);line-height:1.6}
+.price.hl{border-color:var(--accent)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(4,9,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal-card{position:relative;width:min(540px,100%);max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow)}
+.modal-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:14px;cursor:pointer}
+.modal-x:hover{color:var(--text);border-color:var(--accent)}
+.up-kicker{font-size:10.5px;font-weight:850;letter-spacing:.14em;color:var(--accent);margin-bottom:6px}
+.modal-card h3{font-size:21px;font-weight:850;letter-spacing:-.02em;margin-bottom:6px}
+.up-sub{font-size:13px;color:var(--muted);margin-bottom:12px}
+.up-list{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6}
+.up-list li{margin:3px 0}
+.up-list strong{color:var(--text)}
+.up-price{display:flex;align-items:baseline;gap:10px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.up-price b{font-size:30px;font-weight:850;color:var(--accent);letter-spacing:-.02em}
+.up-price span{font-size:12px;color:var(--muted)}
+.up-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.up-note{font-size:12px;color:var(--muted);flex:1 1 180px}
+.up-fine{font-size:11px;color:var(--dim);line-height:1.5}
+a.upcta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:11px;background:var(--accent);color:var(--accent-ink);font-weight:850;text-decoration:none;font-size:13.5px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);z-index:100;background:var(--panel3);border:1px solid var(--line2);color:var(--text);font-size:13px;font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(520px,calc(100vw - 28px));text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:rgba(255,114,114,.55);color:var(--red)}
+
+/* ---------- footer ---------- */
+.foot{margin-top:26px;text-align:center;font-size:11.5px;color:var(--dim);line-height:1.6}
+.foot b{color:var(--muted)}
+
+
+/* ---------- small screens: compact top bar ---------- */
+@media(max-width:640px){
+  .topbar{padding:8px 10px;gap:6px}
+  .brand{gap:7px}
+  .brand .logo{width:26px;height:26px}
+  .brandsub{display:none}
+  .brandname{font-size:15px}
+  .top-actions{gap:5px}
+  .plan-detail{display:none}
+  .plan-badge{font-size:10px;padding:5px 8px;letter-spacing:.03em}
+  .iconbtn{width:36px;height:36px}
+  #btnUpgradeTop{padding:0 9px;font-size:11.5px;min-height:34px}
+  .wrap{padding:0 12px 60px}
+  .tab{padding:0 12px;font-size:12.5px;min-height:38px}
+  .rounds-head h2{font-size:17px}
+  .btn.big{min-height:48px;font-size:15px;padding:0 18px}
+  .genbar{padding:10px 12px}
+  .paper{min-width:600px;padding:20px 18px}
+  table.pr-grid th,table.pr-grid td{padding:2px 3px;font-size:9.5px}
+}
+@media(max-width:420px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar-row{grid-template-columns:96px 1fr 40px;font-size:11.5px}
+}
+
+/* ============================================================
+   PRINT / REPORT STYLES (shared by screen preview and print)
+   ============================================================ */
+#printRoot{display:none}
+.paper{background:#fff;color:#0e1a2e;border-radius:10px;padding:26px 28px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:12px;line-height:1.45;min-width:640px}
+.paper .pr-doc + .pr-doc{margin-top:0}
+.pr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-bottom:2.5px solid #0e1a2e;padding-bottom:8px;margin-bottom:14px}
+.pr-brand{font-weight:850;font-size:16px;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
+.pr-brand .dot{width:10px;height:10px;border-radius:50%;background:#8fcc00;display:inline-block}
+.pr-head-r{text-align:right;font-size:10.5px;color:#42526e;line-height:1.5}
+.pr-head-r b{color:#0e1a2e;font-size:12.5px}
+.pr-h1{font-size:21px;font-weight:850;letter-spacing:-.02em;margin:0 0 2px}
+.pr-sub{font-size:11px;color:#54657f;margin:0 0 12px}
+.pr-round{border:1.5px solid #0e1a2e;border-radius:9px;padding:9px 11px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}
+.pr-round-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:850;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:7px}
+.pr-round-h span.rr{font-size:10px;color:#54657f;letter-spacing:0;text-transform:none;font-weight:600}
+.pr-courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(44%,1fr));gap:7px}
+.pr-court{border:1px solid #93a3bd;border-radius:7px;padding:6px 8px;background:#f7f9fd}
+.pr-court-h{font-size:9px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:#54657f;margin-bottom:3px}
+.pr-teams{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.pr-team{flex:1 1 0;min-width:0}
+.pr-team .lbl{display:block;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#7c8aa3;font-weight:800}
+.pr-team b{display:block;font-weight:750}
+.pr-vs{font-size:9.5px;font-weight:850;color:#7c8aa3}
+.pr-bench{font-size:10.5px;color:#42526e;margin-top:6px}
+.pr-bench b{color:#0e1a2e}
+.pr-pb{height:0;border:0;margin:0}
+@media screen{.paper .pr-pb{border-top:1px dashed #b6c2d6;margin:14px 0}}
+table.pr-table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 12px}
+table.pr-table th,table.pr-table td{border:1px solid #b9c5d8;padding:4px 6px;text-align:left}
+table.pr-table th{background:#eef2f9;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#42526e}
+table.pr-table td.c,table.pr-table th.c{text-align:center}
+table.pr-table tr{break-inside:avoid}
+table.pr-grid td,table.pr-grid th{text-align:center;padding:3px 4px;font-size:10.5px}
+table.pr-grid th.pl,table.pr-grid td.pl{text-align:left;font-weight:750;white-space:nowrap}
+td.pr-bye, .pr-bye{color:#b45400;font-weight:850;font-size:9.5px;letter-spacing:.04em}
+.pr-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr-card{border:1.5px dashed #8595af;border-radius:8px;padding:8px 10px;break-inside:avoid;page-break-inside:avoid;background:#fff}
+.pr-card-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #0e1a2e;padding-bottom:3px;margin-bottom:4px}
+.pr-card-h b{font-size:14px;font-weight:850}
+.pr-card-h span{font-size:9.5px;color:#54657f;font-weight:700}
+.pr-card ol{list-style:none;margin:0;padding:0;font-size:10.5px}
+.pr-card ol li{padding:1.5px 0;border-bottom:1px dotted #c9d3e2}
+.pr-card ol li:last-child{border-bottom:0}
+.pr-card ol li b{display:inline-block;min-width:22px;font-weight:850}
+.pr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0 12px}
+.pr-stat{border:1px solid #b9c5d8;border-radius:7px;padding:6px 8px}
+.pr-stat .l{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:#54657f;font-weight:800}
+.pr-stat b{display:block;font-size:16px;font-weight:850}
+.pr-stat small{font-size:9px;color:#54657f}
+.pr-sec{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 4px;border-bottom:1.5px solid #0e1a2e;padding-bottom:2px}
+.pr-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:10.5px;margin-bottom:6px}
+.pr-meta div{color:#0e1a2e}
+.pr-meta span{color:#54657f;font-weight:700;margin-right:4px}
+.pr-notice{border:3px solid #0e1a2e;border-radius:12px;padding:26px 30px;min-height:640px;display:flex;flex-direction:column;gap:14px}
+.pr-notice .kick{font-size:10px;letter-spacing:.24em;font-weight:850;color:#5c7a00}
+.pr-notice h1{font-size:34px;font-weight:850;letter-spacing:-.02em;line-height:1.1;margin:0}
+.pr-notice .nsub{font-size:13px;color:#42526e}
+.pr-notice .nbox{border:1.5px solid #0e1a2e;border-radius:10px;padding:14px 18px}
+.pr-notice .nbox h3{font-size:14px;font-weight:850;margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.pr-notice ol{margin:0;padding-left:20px;font-size:13px;line-height:1.7}
+.pr-notice .nfoot{margin-top:auto;border-top:1.5px solid #0e1a2e;padding-top:8px;font-size:12px;font-weight:700}
+.pr-check h2{font-size:13px;font-weight:850;text-transform:uppercase;letter-spacing:.07em;margin:12px 0 4px;border-bottom:1.5px solid #0e1a2e;padding-bottom:2px}
+.pr-check .ci{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;padding:4px 0;break-inside:avoid}
+.pr-check .bx{flex:0 0 auto;width:13px;height:13px;border:1.5px solid #0e1a2e;border-radius:3px;margin-top:1px}
+.pr-check .ci small{color:#54657f}
+.pr-tot{display:flex;gap:22px;font-size:12px;font-weight:750;border-top:2px solid #0e1a2e;padding-top:6px;margin-top:4px}
+.pr-tot span b{font-size:14px}
+.pr-sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px;font-size:10.5px;color:#42526e}
+.pr-sign div{border-top:1px solid #0e1a2e;padding-top:3px}
+
+@media print{
+  html,body{background:#fff !important}
+  body > *:not(#printRoot){display:none !important}
+  #printRoot{display:block !important;color:#0e1a2e;font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:11.5px;line-height:1.4}
+  #printRoot .pr-pb{break-after:page;page-break-after:always;border:0;margin:0;height:0}
+  #printRoot .pr-round{break-inside:avoid}
+  #printRoot .pr-card{break-inside:avoid}
+  @page{size:letter;margin:12mm}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><svg class="logo" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="24" cy="15" r="10" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M17 23 L8 32" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.4" fill="currentColor"/></svg><div class="brandtext"><span class="brandname">PickleRotate</span><span class="brandsub">CLUB KIT · OFFLINE</span></div></div>
+  <div class="top-actions">
+    <span class="plan-badge" id="planBadge"><span id="planName">FREE</span><span class="plan-detail" id="planDetail"> · up to 8 players</span></span>
+    <button type="button" class="iconbtn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button type="button" class="iconbtn" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button type="button" class="iconbtn" id="btnTheme" title="Light theme" aria-label="Switch theme"></button>
+    <button type="button" class="btn small ghost" id="btnUpgradeTop">Get Pro →</button>
+  </div>
+</header>
+<div class="wrap">
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button type="button" class="tab" data-tab="setup" role="tab">1 · Setup</button>
+  <button type="button" class="tab" data-tab="rounds" role="tab">2 · Rounds</button>
+  <button type="button" class="tab" data-tab="fairness" role="tab">3 · Fairness</button>
+  <button type="button" class="tab" data-tab="print" role="tab">4 · Print &amp; Kit <span class="lockmini">🔒</span></button>
+  <button type="button" class="tab" data-tab="about" role="tab">About &amp; Pro</button>
+</nav>
+<main>
+<section class="tab-panel" id="tab-setup">
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head"><h2>Session setup</h2><span class="hint">Saved in this browser only</span></div>
+      <label class="field"><span>Session name</span><input id="inpSession" type="text" maxlength="48" placeholder="Friday Club Night" autocomplete="off"></label>
+      <div class="field"><span>Format</span>
+        <div class="seg" id="segFormat" role="group" aria-label="Format">
+          <button type="button" data-fmt="mixer" id="fmtMixer" aria-pressed="true">Rotating partners</button>
+          <button type="button" data-fmt="fixed" id="fmtFixed" aria-pressed="false">Fixed partners</button>
+        </div>
+      </div>
+      <div class="steppers">
+        <div class="stepper"><span>Courts</span><div class="srow"><button type="button" class="stepbtn" data-step="courts" data-delta="-1" aria-label="One fewer court">−</button><b id="valCourts">2</b><button type="button" class="stepbtn" data-step="courts" data-delta="1" aria-label="One more court">+</button></div></div>
+        <div class="stepper"><span>Rounds</span><div class="srow"><button type="button" class="stepbtn" data-step="rounds" data-delta="-1" aria-label="One fewer round">−</button><b id="valRounds">5</b><button type="button" class="stepbtn" data-step="rounds" data-delta="1" aria-label="One more round">+</button></div></div>
+        <div class="stepper"><span>Round length (min)</span><div class="srow"><button type="button" class="stepbtn" data-step="roundMinutes" data-delta="-1" aria-label="Shorter rounds">−</button><b id="valMinutes">12</b><button type="button" class="stepbtn" data-step="roundMinutes" data-delta="1" aria-label="Longer rounds">+</button></div></div>
+      </div>
+      <div id="extraSettings"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Players <span class="count" id="playerCount">0 / 8</span></h2>
+        <div class="row" style="gap:6px">
+          <button type="button" class="btn small" id="btnSample">Load sample night</button>
+          <button type="button" class="btn small" id="btnPasteToggle">Paste names</button>
+        </div>
+      </div>
+      <div id="pasteBox" class="pastebox" hidden>
+        <textarea id="pasteArea" placeholder="One name per line&#10;Alex&#10;Bea&#10;Carlos"></textarea>
+        <div class="row"><button type="button" class="btn small primary" id="btnApplyPaste">Add players</button><span class="hint" id="pasteHint">One name per line</span></div>
+      </div>
+      <div id="playerList" class="plist"></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn small" id="btnAddPlayer">+ Add player</button><span class="hint" id="addHint"></span></div>
+      <p class="note">Sample players are fictional example data — not a real club roster. Nothing is uploaded; your session stays in this browser.</p>
+    </div>
+  </div>
+  <div class="genbar">
+    <div class="geninfo" id="genInfo"></div>
+    <button type="button" class="btn primary big" id="btnGenerate" disabled>Generate schedule →</button>
+  </div>
+</section>
+<section class="tab-panel" id="tab-rounds">
+  <div class="rounds-head">
+    <div><h2 id="roundsTitle">2 · Rounds</h2><p class="hint" id="roundsSub"></p></div>
+    <div class="rounds-actions">
+      <button type="button" class="btn small" id="btnRegen">↻ Regenerate all</button>
+      <button type="button" class="btn small" id="btnPrintRound">Print this round</button>
+    </div>
+  </div>
+  <div class="roundpills" id="roundPills" role="tablist" aria-label="Rounds"></div>
+  <div class="panel" id="roundPanel"><div id="roundBody"></div></div>
+  <div class="roundnav" id="roundNav" hidden>
+    <button type="button" class="btn" id="btnPrevRound">← Previous</button>
+    <span class="lbl" id="roundNavLabel"></span>
+    <button type="button" class="btn" id="btnNextRound">Next round →</button>
+  </div>
+</section>
+<section class="tab-panel" id="tab-fairness">
+  <div id="fairnessBody"></div>
+</section>
+<section class="tab-panel" id="tab-print">
+  <div class="lockpanel" id="printLock">
+    <div class="lockicon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>Print &amp; Kit is part of Pro</h2>
+    <p class="lead">Turn tonight's schedule into sheets you can hand out, pin to the fence, print as a PDF report, or keep as CSV / JSON.</p>
+    <ul class="kitlist">
+      <li><span class="ki">✓</span><span><b>Court sheets pack</b> — big-print round pages for the fence or the table</span></li>
+      <li><span class="ki">✓</span><span><b>Player × round grid</b> and <b>cut-out player cards</b></span></li>
+      <li><span class="ki">✓</span><span><b>Session report (PDF)</b> — fairness score, stats, repeat pairs, full schedule</span></li>
+      <li><span class="ki">✓</span><span><b>Club kit docs</b> — sign-in &amp; payment sheet, player notice, run-sheet checklist</span></li>
+      <li><span class="ki">✓</span><span><b>CSV export &amp; JSON backup / restore</b> + a saved session library</span></li>
+      <li><span class="ki">✓</span><span><b>Club name &amp; details on every printout</b></span></li>
+    </ul>
+    <button type="button" class="btn primary big" data-upgrade="print" id="printLockUpgrade">See what Pro includes →</button>
+    <p class="note">Basic printing is free: open <b>2 · Rounds</b> and press “Print this round” to print the round on your screen.</p>
+  </div>
+</section>
+<section class="tab-panel" id="tab-about">
+  <div class="about-grid">
+    <div class="panel">
+      <h2 style="font-size:18px;margin-bottom:6px">Fair pickleball nights — offline, in one HTML file</h2>
+      <p class="hint" style="line-height:1.65">Paste tonight's roster, set your courts and rounds, and get a doubles rotation where partners and opponents keep changing, sit-outs are shared fairly, and everyone plays about the same number of games. Print the round sheet and go play.</p>
+      <h3 style="margin-top:14px;font-size:14px">How the rotation is built</h3>
+      <ul class="hint" style="line-height:1.7;padding-left:18px;margin:6px 0 0">
+        <li><b>Repeat partners</b> cost the most — 90 points, plus 160 for every extra time a pair meets again.</li>
+        <li><b>Repeat opponents</b> cost less — 18 points, plus 26 per repeat. With a fixed player count some repeats cannot be avoided.</li>
+        <li><b>Sit-outs</b> go to whoever has played the most, and never twice in a row when it can be helped.</li>
+      </ul>
+      <p class="hint" style="margin-top:8px">Every round the engine tries dozens of candidate draws and keeps the cheapest — that is why a 12-player, 3-court, 7-round night comes out with zero repeat partners and everyone on 7 games.</p>
+      <h3 style="margin-top:14px;font-size:14px">Free edition</h3>
+      <p class="hint">Up to 8 players · 2 courts · 5 rounds · rotating or fixed partners · swap players · fairness score · print this round · undo / redo · dark &amp; light theme. Saved in this browser.</p>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:18px">Free vs Pro</h2>
+      <table class="cmp">
+        <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Players · courts · rounds</td><td class="c">8 · 2 · 5</td><td class="c y">64 · 8 · 12</td></tr>
+          <tr><td>Fair rotation engine</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Fairness score &amp; alerts</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Swap players · undo / redo · dark &amp; light</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Print this round</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Skill balancing (★1–5) · mixed doubles · always plays</td><td class="c n">—</td><td class="c y">✓</td></tr>
+          <tr><td>Redo one round · rebuild from a round</td><td class="c n">—</td><td class="c y">✓</td></tr>
+          <tr><td>Print &amp; PDF kit (8 reports)</td><td class="c n">—</td><td class="c y">✓</td></tr>
+          <tr><td>CSV export · JSON backup / restore · session library</td><td class="c n">—</td><td class="c y">✓</td></tr>
+        </tbody>
+      </table>
+      <div class="pricebox">
+        <div class="price"><b>$0</b><span>Free edition — what you have now</span>
+          <ul><li>Up to 8 players · 2 courts · 5 rounds</li><li>Fair rotation, swap, fairness score</li><li>Print this round · undo / redo</li></ul></div>
+        <div class="price hl"><b>$29</b><span>Pro · one-time · no subscription</span>
+          <ul><li>Up to 64 players · 8 courts · 12 rounds</li><li>Skill balancing · mixed doubles</li><li>Full print kit · CSV / JSON · sessions</li></ul></div>
+      </div>
+      <button type="button" class="btn primary big block" data-upgrade="about">See what Pro includes →</button>
+      <p class="note">One HTML file, yours forever. No account, no upload, no analytics. PickleRotate Pro ($29 one-time) is available on Gumroad — press the button below for details.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 style="font-size:18px">Questions</h2>
+    <div class="faq">
+      <details open><summary>Does it need internet?</summary><p>No. PickleRotate is a single HTML file: open it in Chrome, Edge, Safari or Firefox and everything — schedule, fairness score, printing — runs on your computer. No account, no upload, no analytics.</p></details>
+      <details><summary>How does the fair rotation work?</summary><p>Every round the engine builds dozens of candidate draws and keeps the one with the lowest cost. Repeat partners cost the most, then repeat opponents, then uneven sit-outs. With Skill balancing, Mixed doubles or Always-plays switched on, those rules are added to the score too.</p></details>
+      <details><summary>What happens with 10 players on 2 courts?</summary><p>8 play and 2 sit out each round. Sit-outs go to whoever has played the most, and never twice in a row when it can be helped — so court time stays within one game of everyone else.</p></details>
+      <details><summary>Rotating partners vs fixed partners?</summary><p>Rotating partners (a mixer): a new partner and new opponents every round. Fixed partners: pairs 1 &amp; 2, 3 &amp; 4… stay a team all night and play the other teams (needs an even number of players).</p></details>
+      <details><summary>Can I change the schedule during the night?</summary><p>Yes. Tap a player then another player in the round to swap them. With Pro you can also redo one round, or keep the rounds already played and rebuild the rest when someone arrives late or leaves early.</p></details>
+      <details><summary>Where is my data?</summary><p>Only in this browser's local storage. Nothing is uploaded. Clearing browser data removes it, so keep a JSON backup (Pro) or print the session report.</p></details>
+      <details><summary>Is this affiliated with USA Pickleball or DUPR?</summary><p>No. PickleRotate is an independent organizing aid for club organisers and casual groups — follow your venue's rules and your own club's policies.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <p><b>PickleRotate</b> — offline pickleball round-robin &amp; club-night kit · one HTML file · no signup, no upload, no external scripts, fonts or trackers.</p>
+  <p>Your session is saved in this browser only (localStorage). Sample players are fictional. Not affiliated with USA Pickleball, DUPR or any governing body — follow your venue rules.</p>
+</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button type="button" class="modal-x" data-modal="cancel" aria-label="Close">✕</button>
+    <div class="up-kicker">PICKLEROTATE PRO · ONE-TIME $29</div>
+    <h3 id="modalTitle">Unlock the full club kit</h3>
+    <p class="up-sub" id="modalLead"></p>
+    <ul class="up-list">
+      <li><strong>Up to 64 players</strong>, 8 courts and 12 rounds</li>
+      <li><strong>Skill &amp; mixed balancing</strong> — ★1–5 ratings, mixed doubles, “always plays”</li>
+      <li><strong>Live rebuild</strong> — late arrival or drop-out: redo a round or rebuild from any round</li>
+      <li><strong>Print &amp; PDF kit</strong> — court sheets, player grid, player cards, session report, sign-in &amp; payment sheet, player notice, run-sheet checklist</li>
+      <li><strong>CSV export, JSON backup / restore</strong> and a saved session library</li>
+    </ul>
+    <div class="up-price"><b>$29</b><span>one-time · no subscription · yours forever</span></div>
+    <div class="up-actions">
+      <span class="up-note" id="modalStoreNote">PickleRotate Pro — $29 one-time on Gumroad.</span>
+      <button type="button" class="btn" data-modal="cancel">Not now</button>
+    </div>
+    <p class="up-fine">No signup · No upload · Works offline — one HTML file. The Free edition stays free for up to 8 players, 2 courts and 5 rounds.</p>
+  </div>
+</div>
+<div id="printRoot"></div>
+<script>
+var EDITION = 'free';
+var LIMITS = { players: 8, courts: 2, rounds: 5, roundMinutes: 30 };
+var UPGRADE_URL = 'https://csjcreative3.gumroad.com/l/picklerotate';
+var SAMPLE = {
+  sessionName: 'Friday Club Night', courts: 2, rounds: 5, roundMinutes: 12,
+  players: [['Alex M.'], ['Bea T.'], ['Carlos R.'], ['Dana K.'], ['Eli S.'], ['Fran L.'], ['Gus P.'], ['Hana J.']]
+};
+</script>
+<script>
+/* ============================================================
+   PickleRotate engine — fair doubles rotation scheduler + stats
+   Pure functions (no DOM). Works in any modern browser.
+   ============================================================ */
+(function (root) {
+  'use strict';
+  var PR = root.PR = root.PR || {};
+
+  PR.MAX_PLAYERS = 64;
+  PR.MAX_COURTS = 8;
+  PR.MAX_ROUNDS = 12;
+
+  function floor(x) { return Math.floor(x); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- cost model ----------
+     A repeat partner costs far more than a repeat opponent, and the
+     cost grows each extra time a pair meets, so the search first
+     removes repeated partners, then repeated opponents, then spreads
+     sit-outs evenly. */
+  function partnerCost(n) { return n === 0 ? 0 : 90 + 160 * (n - 1); }
+  function oppCost(n) { return n === 0 ? 0 : 18 + 26 * (n - 1); }
+  function meetCost(n) { return n === 0 ? 0 : 90 + 160 * (n - 1); }
+
+  function makeHist(players) {
+    var n = players.length, idx = {}, i;
+    for (i = 0; i < n; i++) idx[players[i].id] = i;
+    var partner = [], opp = [];
+    for (i = 0; i < n; i++) {
+      partner.push(new Array(n).fill(0));
+      opp.push(new Array(n).fill(0));
+    }
+    return {
+      n: n, idx: idx,
+      partner: partner, opp: opp,
+      games: new Array(n).fill(0),
+      byes: new Array(n).fill(0),
+      lastBye: new Array(n).fill(-99)
+    };
+  }
+
+  function bump(matrix, ia, ib) {
+    if (ia == null || ib == null || ia === ib) return;
+    matrix[ia][ib]++; matrix[ib][ia]++;
+  }
+
+  function replayRound(hist, rd, r) {
+    if (!rd) return;
+    var idx = hist.idx;
+    var played = new Array(hist.n).fill(0);
+    (rd.courts || []).forEach(function (c) {
+      if (!c || !c.a || !c.b) return;
+      var all = [c.a[0], c.a[1], c.b[0], c.b[1]];
+      all.forEach(function (id) { var i = idx[id]; if (i != null) { hist.games[i]++; played[i] = 1; } });
+      bump(hist.partner, idx[c.a[0]], idx[c.a[1]]);
+      bump(hist.partner, idx[c.b[0]], idx[c.b[1]]);
+      bump(hist.opp, idx[c.a[0]], idx[c.b[0]]);
+      bump(hist.opp, idx[c.a[0]], idx[c.b[1]]);
+      bump(hist.opp, idx[c.a[1]], idx[c.b[0]]);
+      bump(hist.opp, idx[c.a[1]], idx[c.b[1]]);
+    });
+    (rd.byes || []).forEach(function (id) {
+      var i = idx[id];
+      if (i == null) return;
+      hist.byes[i]++; hist.lastBye[i] = r;
+    });
+    for (var i = 0; i < hist.n; i++) if (!played[i]) { /* bye already counted */ }
+  }
+
+  /* ---------- public: generate schedule ----------
+     st      : state ({ players, courts, rounds, format, schedule })
+     rules   : { skill:bool, mixed:bool, neverSit:bool }
+     keep    : leading rounds to keep unchanged (0 = regenerate all) */
+  PR.generateSchedule = function (st, rules, keep) {
+    rules = Object.assign({ skill: false, mixed: false, neverSit: false }, rules || {});
+    var players = st.players || [];
+    var N = players.length;
+    var R = clamp(st.rounds | 0, 1, PR.MAX_ROUNDS);
+    if (N < 4 || (st.courts | 0) < 1) return [];
+    keep = clamp(keep | 0, 0, R);
+    if (st.format === 'fixed') {
+      if (N % 2 !== 0) return [];
+      return genFixed(st, rules, keep, R);
+    }
+    return genMixer(st, rules, keep, R);
+  };
+
+  /* ---------- rotating-partners (mixer) ---------- */
+  function genMixer(st, rules, keep, R) {
+    var players = st.players;
+    var N = players.length;
+    var C = Math.min(st.courts | 0, PR.MAX_COURTS, floor(N / 4));
+    if (C < 1) return [];
+    var hist = makeHist(players);
+    var prev = Array.isArray(st.schedule) ? st.schedule : [];
+    var out = [], k;
+    for (k = 0; k < keep && k < prev.length; k++) { out.push(prev[k]); replayRound(hist, prev[k], k); }
+
+    var ratings = players.map(function (p) { return +p.rating || 0; });
+    var rated = ratings.filter(function (x) { return x > 0; });
+    var ratedMean = rated.length ? rated.reduce(function (a, b) { return a + b; }, 0) / rated.length : 0;
+    var eff = ratings.map(function (x) { return x > 0 ? x : (rated.length ? ratedMean : 0); });
+    var skillOn = !!(rules.skill && rated.length > 0);
+    var genders = players.map(function (p) { return p.gender === 'M' || p.gender === 'W' ? p.gender : ''; });
+    var hasM = genders.indexOf('M') >= 0, hasW = genders.indexOf('W') >= 0;
+    var mixedOn = !!(rules.mixed && hasM && hasW);
+    var neverSit = players.map(function (p) { return !!(rules.neverSit && p.neverSit); });
+    var K = 4 * C;
+    var attempts = N <= 12 ? 70 : (N <= 24 ? 40 : 22);
+    /* for large pools only the best-looking partner candidates are evaluated in full */
+    var PARTNER_CANDIDATES = N <= 20 ? 999 : 10;
+
+    for (var r = keep; r < R; r++) {
+      var best = null, bestCost = Infinity;
+      for (var t = 0; t < attempts; t++) {
+        var cand = attemptMixer(r);
+        if (cand.cost < bestCost) { bestCost = cand.cost; best = cand.round; }
+      }
+      var polished = optimizeRound(best);
+      out.push(polished);
+      replayRound(hist, polished, r);
+    }
+    return out;
+
+    function sameKnownGender(x, y) {
+      return !!(genders[x] && genders[y] && genders[x] === genders[y]);
+    }
+
+    /* best team split for a quartet of player indexes + its cost */
+    function quartetEval(q) {
+      var splits = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+      var bestS = null, bestC = Infinity;
+      for (var s = 0; s < 3; s++) {
+        var t1 = splits[s][0], t2 = splits[s][1];
+        var a = q[t1[0]], b = q[t1[1]], o1 = q[t2[0]], o2 = q[t2[1]];
+        var cost = partnerCost(hist.partner[a][b]) + partnerCost(hist.partner[o1][o2])
+          + oppCost(hist.opp[a][o1]) + oppCost(hist.opp[a][o2])
+          + oppCost(hist.opp[b][o1]) + oppCost(hist.opp[b][o2]);
+        if (skillOn) cost += Math.abs((eff[a] + eff[b]) - (eff[o1] + eff[o2])) * 60;
+        if (mixedOn) {
+          if (sameKnownGender(a, b)) cost += 200;
+          if (sameKnownGender(o1, o2)) cost += 200;
+        }
+        if (cost < bestC) { bestC = cost; bestS = { cost: cost, a: a, b: b, o1: o1, o2: o2 }; }
+      }
+      return bestS;
+    }
+
+    /* local search: swap players between courts (re-splitting teams) while the round cost drops */
+    function optimizeRound(rd) {
+      if (!rd || rd.courts.length < 2) return rd;
+      var qs = rd.courts.map(function (c) {
+        return [hist.idx[c.a[0]], hist.idx[c.a[1]], hist.idx[c.b[0]], hist.idx[c.b[1]]];
+      });
+      var ev = qs.map(quartetEval);
+      var maxIter = N <= 20 ? 30 : 10;
+      for (var iter = 0; iter < maxIter; iter++) {
+        var improved = false;
+        for (var i = 0; i < qs.length; i++) {
+          for (var j = i + 1; j < qs.length; j++) {
+            for (var pi = 0; pi < 4; pi++) {
+              for (var pj = 0; pj < 4; pj++) {
+                var qi = qs[i].slice(), qj = qs[j].slice();
+                var tmp = qi[pi]; qi[pi] = qj[pj]; qj[pj] = tmp;
+                var ei = quartetEval(qi), ej = quartetEval(qj);
+                if (ei.cost + ej.cost < ev[i].cost + ev[j].cost - 1e-6) {
+                  qs[i] = qi; qs[j] = qj; ev[i] = ei; ev[j] = ej; improved = true;
+                }
+              }
+            }
+          }
+        }
+        if (!improved) break;
+      }
+      var courts = qs.map(function (q, n) {
+        var e = ev[n];
+        return {
+          a: [players[e.a].id, players[e.b].id],
+          b: [players[e.o1].id, players[e.o2].id],
+          strength: eff[e.a] + eff[e.b] + eff[e.o1] + eff[e.o2]
+        };
+      });
+      courts.sort(function (p, q) { return q.strength - p.strength; });
+      return { no: rd.no, courts: courts.map(function (c, n) { return { court: n + 1, a: c.a, b: c.b }; }), byes: rd.byes };
+    }
+
+    function attemptMixer(r) {
+      var i, j;
+      var byeScore = new Array(N);
+      for (i = 0; i < N; i++) {
+        var s = hist.games[i] * 10 - (hist.lastBye[i] === r - 1 ? 4 : 0) + Math.random() * 3.2;
+        if (neverSit[i]) s -= 1000;
+        byeScore[i] = s;
+      }
+      var order = [];
+      for (i = 0; i < N; i++) order.push(i);
+      order.sort(function (a, b) { return byeScore[b] - byeScore[a]; });
+      var nByes = N - K;
+      var byeIdx = order.slice(0, nByes);
+      var playing = order.slice(nByes);
+
+      /* bye fairness penalty */
+      var penalty = 0;
+      var playMin = Infinity;
+      for (i = 0; i < playing.length; i++) playMin = Math.min(playMin, hist.games[playing[i]]);
+      if (playMin === Infinity) playMin = 0;
+      for (i = 0; i < byeIdx.length; i++) {
+        var bi = byeIdx[i];
+        penalty += Math.max(0, playMin - hist.games[bi]) * 25;
+        if (hist.lastBye[bi] === r - 1) penalty += 35;
+        if (neverSit[bi]) penalty += 600;
+      }
+      if (mixedOn) {
+        var cm0 = 0, cw0 = 0;
+        for (i = 0; i < playing.length; i++) { if (genders[playing[i]] === 'M') cm0++; else if (genders[playing[i]] === 'W') cw0++; }
+        var need = 2 * C;
+        penalty += Math.max(0, need - cm0) * 55 + Math.max(0, need - cw0) * 55;
+      }
+
+      /* build courts: for each court evaluate anchor × partner × opponent-pair together
+         so skill balance, partner freshness and opponent freshness are weighed as one. */
+      var remaining = playing.slice();
+      var courts = [];
+      var courtCostSum = 0;
+      for (var c = 0; c < C; c++) {
+        var aPos = floor(Math.random() * remaining.length);
+        var a = remaining[aPos];
+        var cntM = 0, cntW = 0;
+        for (j = 0; j < remaining.length; j++) {
+          if (genders[remaining[j]] === 'M') cntM++;
+          else if (genders[remaining[j]] === 'W') cntW++;
+        }
+        var mixedCourt = mixedOn && cntM >= 2 && cntW >= 2;
+
+        /* partner candidates (all for small pools; quick shortlist for large pools) */
+        var pcands = [];
+        for (j = 0; j < remaining.length; j++) {
+          if (j === aPos) continue;
+          var b0 = remaining[j];
+          if (mixedCourt && sameKnownGender(a, b0)) continue;
+          var quick = partnerCost(hist.partner[a][b0]) + Math.random() * 6;
+          if (mixedOn && !mixedCourt && sameKnownGender(a, b0)) quick += 12;
+          if (skillOn) quick += Math.abs(eff[a] - eff[b0]) * 1.5;
+          pcands.push({ pos: j, idx: b0, quick: quick });
+        }
+        if (!pcands.length) {
+          var fb = aPos === 0 ? 1 : 0;
+          pcands.push({ pos: fb, idx: remaining[fb], quick: 0 });
+        }
+        pcands.sort(function (x, y) { return x.quick - y.quick; });
+        if (pcands.length > PARTNER_CANDIDATES) pcands = pcands.slice(0, PARTNER_CANDIDATES);
+
+        var bestSel = null, bestCost = Infinity;
+        for (var pi = 0; pi < pcands.length; pi++) {
+          var bPos = pcands[pi].pos, b = pcands[pi].idx;
+          var pcBase = partnerCost(hist.partner[a][b]);
+          if (mixedOn && !mixedCourt && sameKnownGender(a, b)) pcBase += 12;
+
+          var rest = [];
+          for (j = 0; j < remaining.length; j++) if (j !== aPos && j !== bPos) rest.push(remaining[j]);
+
+          for (var x = 0; x < rest.length; x++) {
+            for (var y = x + 1; y < rest.length; y++) {
+              var o1 = rest[x], o2 = rest[y];
+              if (mixedCourt && sameKnownGender(o1, o2)) continue;
+              var oc = pcBase + partnerCost(hist.partner[o1][o2])
+                + oppCost(hist.opp[a][o1]) + oppCost(hist.opp[a][o2])
+                + oppCost(hist.opp[b][o1]) + oppCost(hist.opp[b][o2])
+                + Math.random() * 4;
+              if (skillOn) oc += Math.abs((eff[a] + eff[b]) - (eff[o1] + eff[o2])) * 60;
+              if (mixedOn && !mixedCourt && sameKnownGender(o1, o2)) oc += 12;
+              if (oc < bestCost) { bestCost = oc; bestSel = { b: b, o1: o1, o2: o2 }; }
+            }
+          }
+        }
+        if (!bestSel) {
+          /* last resort: relax the strict mixed filter */
+          var rr = remaining.filter(function (v) { return v !== a; });
+          bestSel = { b: rr[0], o1: rr[1], o2: rr[2] };
+          bestCost = 300;
+        }
+        courtCostSum += bestCost;
+        courts.push({
+          a: [players[a].id, players[bestSel.b].id],
+          b: [players[bestSel.o1].id, players[bestSel.o2].id],
+          strength: eff[a] + eff[bestSel.b] + eff[bestSel.o1] + eff[bestSel.o2]
+        });
+        var chosenVals = [a, bestSel.b, bestSel.o1, bestSel.o2];
+        for (var q = 0; q < chosenVals.length; q++) {
+          var pos = remaining.indexOf(chosenVals[q]);
+          if (pos >= 0) remaining.splice(pos, 1);
+        }
+      }
+
+      /* strongest court first */
+      courts.sort(function (p, q) { return q.strength - p.strength; });
+      var cleanCourts = courts.map(function (ct, n) { return { court: n + 1, a: ct.a, b: ct.b }; });
+
+      return {
+        cost: courtCostSum + penalty,
+        round: {
+          no: r + 1,
+          courts: cleanCourts,
+          byes: byeIdx.map(function (i) { return players[i].id; })
+        }
+      };
+    }
+  }
+
+  /* ---------- fixed-partner teams ---------- */
+  function genFixed(st, rules, keep, R) {
+    var players = st.players;
+    var N = players.length;
+    var teams = [];
+    for (var i = 0; i < N; i += 2) teams.push([players[i].id, players[i + 1].id]);
+    var T = teams.length;
+    var C = Math.min(st.courts | 0, PR.MAX_COURTS, floor(T / 2));
+    if (C < 1) return [];
+    var hist = makeHist(players);
+    var prev = Array.isArray(st.schedule) ? st.schedule : [];
+    var out = [], k;
+    for (k = 0; k < keep && k < prev.length; k++) { out.push(prev[k]); replayRound(hist, prev[k], k); }
+
+    var ratings = players.map(function (p) { return +p.rating || 0; });
+    var rated = ratings.filter(function (x) { return x > 0; });
+    var ratedMean = rated.length ? rated.reduce(function (a, b) { return a + b; }, 0) / rated.length : 0;
+    var eff = ratings.map(function (x) { return x > 0 ? x : (rated.length ? ratedMean : 0); });
+    var skillOn = !!(rules.skill && rated.length > 0);
+    var idx = hist.idx;
+    var teamStrength = teams.map(function (t) { return eff[idx[t[0]]] + eff[idx[t[1]]]; });
+    var attempts = T <= 8 ? 60 : (T <= 16 ? 36 : 20);
+
+    for (var r = keep; r < R; r++) {
+      var best = null, bestCost = Infinity;
+      for (var t = 0; t < attempts; t++) {
+        var cand = attemptFixed(r);
+        if (cand.cost < bestCost) { bestCost = cand.cost; best = cand.round; }
+      }
+      out.push(best);
+      replayRound(hist, best, r);
+    }
+    return out;
+
+    function attemptFixed(r) {
+      var score = new Array(T);
+      for (var i = 0; i < T; i++) {
+        var p0 = teams[i][0], p1 = teams[i][1];
+        var g = (hist.games[idx[p0]] + hist.games[idx[p1]]) / 2;
+        var lb = Math.max(hist.lastBye[idx[p0]], hist.lastBye[idx[p1]]);
+        score[i] = g * 10 - (lb === r - 1 ? 4 : 0) + Math.random() * 3.0;
+      }
+      var order = [];
+      for (i = 0; i < T; i++) order.push(i);
+      order.sort(function (a, b) { return score[b] - score[a]; });
+      var nByeTeams = T - 2 * C;
+      var byeTeams = order.slice(0, nByeTeams);
+      var playing = order.slice(nByeTeams);
+
+      var penalty = 0;
+      for (i = 0; i < byeTeams.length; i++) {
+        var ti = byeTeams[i];
+        ['0', '1'].forEach(function (side) {
+          var pi = idx[teams[ti][+side]];
+          var playMin = Infinity, j;
+          for (j = 0; j < playing.length; j++) {
+            var pj = idx[teams[playing[j]][0]];
+            playMin = Math.min(playMin, hist.games[pj]);
+          }
+          if (playMin === Infinity) playMin = 0;
+          penalty += Math.max(0, playMin - hist.games[pi]) * 25;
+          if (hist.lastBye[pi] === r - 1) penalty += 35;
+        });
+      }
+
+      var rem = playing.slice();
+      var matches = [];
+      var matchCost = 0;
+      for (var c = 0; c < C; c++) {
+        var aPos = floor(Math.random() * rem.length);
+        var ta = rem[aPos];
+        var bestB = -1, bestC = Infinity;
+        for (var j = 0; j < rem.length; j++) {
+          if (j === aPos) continue;
+          var tb = rem[j];
+          var prevMeet = hist.opp[idx[teams[ta][0]]][idx[teams[tb][0]]];
+          var mc = meetCost(prevMeet) + Math.random() * 5;
+          if (skillOn) mc += Math.abs(teamStrength[ta] - teamStrength[tb]) * 30;
+          if (mc < bestC) { bestC = mc; bestB = j; }
+        }
+        var tb2 = rem[bestB];
+        matchCost += bestC;
+        matches.push({ a: teams[ta], b: teams[tb2], strength: teamStrength[ta] + teamStrength[tb2] });
+        var posA = rem.indexOf(ta), posB = rem.indexOf(tb2);
+        rem.splice(Math.max(posA, posB), 1);
+        rem.splice(Math.min(posA, posB), 1);
+      }
+      matches.sort(function (p, q) { return q.strength - p.strength; });
+      var cleanMatches = matches.map(function (m, n) { return { court: n + 1, a: m.a, b: m.b }; });
+      var byes = [];
+      byeTeams.forEach(function (ti) { byes.push(teams[ti][0], teams[ti][1]); });
+      return {
+        cost: matchCost + penalty,
+        round: { no: r + 1, courts: cleanMatches, byes: byes }
+      };
+    }
+  }
+
+  /* ---------- stats / fairness ---------- */
+  PR.computeStats = function (st) {
+    var players = st.players || [];
+    var n = players.length;
+    var fixedMode = st.format === 'fixed';
+    var idx = {}, i, j;
+    for (i = 0; i < n; i++) idx[players[i].id] = i;
+    var partner = [], opp = [];
+    for (i = 0; i < n; i++) {
+      partner.push(new Array(n).fill(0));
+      opp.push(new Array(n).fill(0));
+    }
+    var games = new Array(n).fill(0);
+    var byes = new Array(n).fill(0);
+    var streak = new Array(n).fill(0);
+    var maxStreak = new Array(n).fill(0);
+    var consecByeEvents = 0;
+    var rounds = Array.isArray(st.schedule) ? st.schedule : [];
+    var totalGames = 0;
+
+    rounds.forEach(function (rd) {
+      var played = new Array(n).fill(0);
+      (rd.courts || []).forEach(function (c) {
+        var all = [c.a[0], c.a[1], c.b[0], c.b[1]];
+        all.forEach(function (id) { var t = idx[id]; if (t != null) { games[t]++; played[t] = 1; totalGames++; } });
+        bump(partner, idx[c.a[0]], idx[c.a[1]]);
+        bump(partner, idx[c.b[0]], idx[c.b[1]]);
+        bump(opp, idx[c.a[0]], idx[c.b[0]]);
+        bump(opp, idx[c.a[0]], idx[c.b[1]]);
+        bump(opp, idx[c.a[1]], idx[c.b[0]]);
+        bump(opp, idx[c.a[1]], idx[c.b[1]]);
+      });
+      (rd.byes || []).forEach(function (id) {
+        var t = idx[id];
+        if (t == null) return;
+        byes[t]++; streak[t]++;
+        if (streak[t] > maxStreak[t]) maxStreak[t] = streak[t];
+        if (streak[t] >= 2) consecByeEvents++;
+      });
+      for (var q = 0; q < n; q++) if (played[q]) streak[q] = 0;
+    });
+
+    var partnerPairs = 0, partnerRepeats = 0, oppPairs = 0, oppRepeats = 0;
+    var repeatPartners = [], repeatOpponents = [];
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        var pc = partner[i][j], oc = opp[i][j];
+        /* fixed-partner teams meet their partner by design — not a repeat */
+        if (pc > 0) { partnerPairs++; if (pc > 1 && !fixedMode) { partnerRepeats += pc - 1; repeatPartners.push({ a: players[i].name || '?', b: players[j].name || '?', count: pc, ia: i, ib: j }); } }
+        if (oc > 0) { oppPairs++; if (oc > 1) { oppRepeats += oc - 1; repeatOpponents.push({ a: players[i].name || '?', b: players[j].name || '?', count: oc, ia: i, ib: j }); } }
+      }
+    }
+
+    var perPlayer = [];
+    var gamesMax = 0, gamesMin = Infinity, byesMax = 0, byesMin = Infinity;
+    var sumPartnerRatio = 0, sumOppRatio = 0;
+    for (i = 0; i < n; i++) {
+      var uniqP = 0, uniqO = 0, repP = 0, repO = 0;
+      for (j = 0; j < n; j++) {
+        if (i === j) continue;
+        if (partner[i][j] > 0) { uniqP++; if (partner[i][j] > 1) repP += partner[i][j] - 1; }
+        if (opp[i][j] > 0) { uniqO++; if (opp[i][j] > 1) repO += opp[i][j] - 1; }
+      }
+      var pDen = Math.max(1, Math.min(games[i], n - 1));
+      var oDen = Math.max(1, Math.min(2 * games[i], n - (fixedMode ? 2 : 1)));
+      var pRatio = games[i] > 0 ? Math.min(1, uniqP / pDen) : 1;
+      var oRatio = games[i] > 0 ? Math.min(1, uniqO / oDen) : 1;
+      sumPartnerRatio += pRatio; sumOppRatio += oRatio;
+      perPlayer.push({
+        id: players[i].id, name: players[i].name || '?',
+        rating: +players[i].rating || 0, gender: players[i].gender || '',
+        neverSit: !!players[i].neverSit,
+        games: games[i], byes: byes[i], maxByeStreak: maxStreak[i],
+        uniquePartners: uniqP, uniqueOpponents: uniqO,
+        partnerRepeats: repP, opponentRepeats: repO,
+        partnerRatio: pRatio, oppRatio: oRatio
+      });
+      gamesMax = Math.max(gamesMax, games[i]); gamesMin = Math.min(gamesMin, games[i]);
+      byesMax = Math.max(byesMax, byes[i]); byesMin = Math.min(byesMin, byes[i]);
+    }
+    if (n === 0 || !rounds.length) {
+      gamesMax = 0; gamesMin = 0; byesMax = 0; byesMin = 0;
+    } else {
+      if (gamesMin === Infinity) gamesMin = 0;
+      if (byesMin === Infinity) byesMin = 0;
+    }
+
+    var R = rounds.length;
+    var playScore = gamesMax > 0 ? 30 * (gamesMin / gamesMax) : 0;
+    var partnerScore = fixedMode ? 30 : (n ? 30 * (sumPartnerRatio / n) : 0);
+    var oppScore = n ? 30 * (sumOppRatio / n) : 0;
+    var byeSpread = byesMax - byesMin;
+    var restScore = clamp(10 - byeSpread * 5 - consecByeEvents * 3, 0, 10);
+    var score = R ? Math.round(clamp(playScore + partnerScore + oppScore + restScore, 0, 100)) : 0;
+
+    var alerts = [];
+    if (R) {
+      if (gamesMax - gamesMin >= 1) alerts.push({ level: 'amber', text: 'Uneven court time: ' + gamesMax + ' games for the busiest player vs ' + gamesMin + ' for the least.' });
+      perPlayer.forEach(function (p) {
+        if (p.maxByeStreak >= 2) alerts.push({ level: 'red', text: p.name + ' sits out ' + p.maxByeStreak + ' rounds in a row.' });
+      });
+      if (!fixedMode) repeatPartners.slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 4).forEach(function (rp) {
+        alerts.push({ level: 'amber', text: rp.a + ' & ' + rp.b + ' partnered ' + rp.count + ' times.' });
+      });
+      if (!alerts.length) alerts.push({ level: 'ok', text: 'Clean schedule — no repeat partners, even court time, balanced sit-outs.' });
+    }
+
+    return {
+      players: n, rounds: R, courts: (rounds[0] && rounds[0].courts) ? rounds[0].courts.length : 0,
+      totalGames: totalGames,
+      perPlayer: perPlayer,
+      partnerPairs: partnerPairs, partnerRepeats: partnerRepeats,
+      oppPairs: oppPairs, oppRepeats: oppRepeats,
+      repeatPartners: repeatPartners, repeatOpponents: repeatOpponents,
+      gamesMax: gamesMax, gamesMin: gamesMin,
+      byesMax: byesMax, byesMin: byesMin,
+      consecByeEvents: consecByeEvents,
+      score: score,
+      parts: {
+        play: Math.round(playScore * 10) / 10,
+        partner: Math.round(partnerScore * 10) / 10,
+        opp: Math.round(oppScore * 10) / 10,
+        rest: Math.round(restScore * 10) / 10
+      },
+      alerts: alerts,
+      matrix: { partner: partner, opp: opp }
+    };
+  };
+
+  /* ---------- helpers used by the UI ---------- */
+  PR.findRound = function (st, roundNo) {
+    var rounds = st.schedule || [];
+    for (var i = 0; i < rounds.length; i++) if ((rounds[i].no || i + 1) === roundNo) return { index: i, round: rounds[i] };
+    return null;
+  };
+
+  PR.playerById = function (st, id) {
+    var ps = st.players || [];
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
+    return null;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = PR;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ============================================================
+   PickleRotate — shared UI core (Free & Pro editions)
+   ============================================================ */
+(function () {
+  'use strict';
+  var PR = window.PR;
+  var LIMITS = window.LIMITS;
+  var EDITION = window.EDITION;
+  var SAMPLE = window.SAMPLE;
+
+  var STORE_KEY = 'picklerotate.' + EDITION + '.state.v1';
+  var THEME_KEY = 'picklerotate.' + EDITION + '.theme';
+  var UNDO_LIMIT = 60;
+
+  var state = null;
+  var undoStack = [], redoStack = [];
+  var curTab = 'setup';
+  var curRound = 0;
+  var swapSel = null;
+  var pendingSnap = null;
+  var idSeq = 0;
+  var toastTimer = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function clampInt(v, a, b, d) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) v = d != null ? d : a;
+    return Math.max(a, Math.min(b, v));
+  }
+  function newId() { idSeq++; return 'p' + Date.now().toString(36).slice(-4) + idSeq.toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+
+  function defaultState() {
+    return {
+      sessionName: 'Friday Club Night',
+      clubName: '',
+      venue: '',
+      dateText: '',
+      startTime: '',
+      fee: '',
+      organizer: '',
+      format: 'mixer',
+      courts: Math.min(2, LIMITS.courts),
+      rounds: Math.min(5, LIMITS.rounds),
+      roundMinutes: 12,
+      mixed: false,
+      skillBalance: false,
+      players: [],
+      schedule: []
+    };
+  }
+
+  function normalizeState(s) {
+    var d = defaultState();
+    if (!s || typeof s !== 'object') return d;
+    var out = {};
+    Object.keys(d).forEach(function (k) { out[k] = (s[k] === undefined || s[k] === null) ? d[k] : s[k]; });
+    out.platform = undefined; delete out.platform;
+    delete out.pro;
+    out.players = Array.isArray(s.players) ? s.players.map(function (p) {
+      p = p || {};
+      return {
+        id: String(p.id || newId()),
+        name: String(p.name == null ? '' : p.name).slice(0, 28),
+        rating: clampInt(p.rating, 0, 5, 0),
+        gender: (p.gender === 'M' || p.gender === 'W') ? p.gender : '',
+        neverSit: !!p.neverSit
+      };
+    }).slice(0, LIMITS.players) : [];
+    out.courts = clampInt(out.courts, 1, LIMITS.courts, 2);
+    out.rounds = clampInt(out.rounds, 1, LIMITS.rounds, 5);
+    out.roundMinutes = clampInt(out.roundMinutes, 5, 30, 12);
+    out.format = (out.format === 'fixed') ? 'fixed' : 'mixer';
+    out.sessionName = String(out.sessionName || '').slice(0, 48) || 'Club Night';
+    out.clubName = String(out.clubName || '').slice(0, 48);
+    out.venue = String(out.venue || '').slice(0, 60);
+    out.dateText = String(out.dateText || '').slice(0, 40);
+    out.startTime = String(out.startTime || '').slice(0, 20);
+    out.fee = String(out.fee || '').slice(0, 12);
+    out.organizer = String(out.organizer || '').slice(0, 40);
+    out.mixed = !!out.mixed;
+    out.skillBalance = !!out.skillBalance;
+    out.schedule = Array.isArray(s.schedule) ? s.schedule.filter(function (rd) { return rd && Array.isArray(rd.courts); }).slice(0, LIMITS.rounds) : [];
+    out.schedule.forEach(function (rd, i) {
+      rd.no = i + 1;
+      rd.byes = Array.isArray(rd.byes) ? rd.byes : [];
+    });
+    // drop schedule entries that reference missing players
+    var ids = {};
+    out.players.forEach(function (p) { ids[p.id] = true; });
+    var valid = out.schedule.every(function (rd) {
+      var ok = true;
+      rd.courts.forEach(function (c) {
+        if (!c || !Array.isArray(c.a) || !Array.isArray(c.b) || c.a.length !== 2 || c.b.length !== 2) ok = false;
+        else if (!ids[c.a[0]] || !ids[c.a[1]] || !ids[c.b[0]] || !ids[c.b[1]]) ok = false;
+      });
+      rd.byes.forEach(function (id) { if (!ids[id]) ok = false; });
+      return ok;
+    });
+    if (!valid) out.schedule = [];
+    return out;
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full / blocked */ }
+  }
+
+  /* ---------- toast ---------- */
+  function toast(msg, isErr) {
+    var t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.toggle('err', !!isErr);
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2800);
+  }
+
+  /* ---------- undo / redo ---------- */
+  function snapshot() { return JSON.stringify(state); }
+  function pushUndo() {
+    undoStack.push(snapshot());
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    redoStack.length = 0;
+    syncUndoButtons();
+  }
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(snapshot());
+    state = normalizeState(JSON.parse(undoStack.pop()));
+    swapSel = null;
+    afterChange();
+    toast('Undone');
+  }
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(snapshot());
+    state = normalizeState(JSON.parse(redoStack.pop()));
+    swapSel = null;
+    afterChange();
+    toast('Redone');
+  }
+  function syncUndoButtons() {
+    var u = $('#btnUndo'), r = $('#btnRedo');
+    if (u) u.disabled = !undoStack.length;
+    if (r) r.disabled = !redoStack.length;
+  }
+
+  function clampRoundIdx() {
+    if (!state.schedule.length) { curRound = 0; return; }
+    curRound = Math.max(0, Math.min(curRound, state.schedule.length - 1));
+  }
+
+  function afterChange() {
+    clampRoundIdx();
+    saveState();
+    renderAll();
+    syncUndoButtons();
+  }
+
+  /* ---------- helpers ---------- */
+  function nameOf(id) {
+    var p = PR.playerById(state, id);
+    return p && p.name ? p.name : '?';
+  }
+  function namesPair(ids) { return nameOf(ids[0]) + ' & ' + nameOf(ids[1]); }
+  function namesList(ids) { return (ids || []).map(nameOf).join(' · '); }
+
+  function teamAvgText(c) {
+    if (!window.PROUI) return '';
+    var a = PR.playerById(state, c.a[0]), b = PR.playerById(state, c.a[1]);
+    var x = PR.playerById(state, c.b[0]), y = PR.playerById(state, c.b[1]);
+    var r = [a, b, x, y].map(function (p) { return p ? (+p.rating || 0) : 0; });
+    if (!r.some(function (v) { return v > 0; })) return '';
+    var t1 = ((r[0] || 0) + (r[1] || 0)) / 2, t2 = ((r[2] || 0) + (r[3] || 0)) / 2;
+    return 'Team avg ' + (t1 || '–') + ' vs ' + (t2 || '–');
+  }
+
+  /* ---------- theme ---------- */
+  var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* ignore */ }
+    var b = $('#btnTheme');
+    if (b) {
+      b.innerHTML = (t === 'dark') ? SUN : MOON;
+      b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      b.title = t === 'dark' ? 'Light theme' : 'Dark theme';
+    }
+  }
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(tab) {
+    curTab = tab;
+    $$('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
+    $$('.tab-panel').forEach(function (p) { p.classList.toggle('on', p.id === 'tab-' + tab); });
+  }
+  function tabClick(tab) {
+    if (tab === 'print' && window.FREE) {
+      showTab('print');
+      window.FREE.onPrintTab();
+      return;
+    }
+    showTab(tab);
+    if (tab === 'rounds') renderRounds();
+    if (tab === 'fairness') renderFairness();
+    if (tab === 'print' && window.PROUI) PROUI.renderPrint();
+  }
+
+  function limitHit(kind, msg) {
+    if (window.FREE) {
+      window.FREE.openModal(kind);
+      toast(msg || 'That is a Pro feature in the Free edition.', true);
+      return true;
+    }
+    return false;
+  }
+
+  /* ============================================================
+     SETUP
+     ============================================================ */
+  function renderHeaderBadge() {
+    var b = $('#planBadge');
+    if (!b) return;
+    var n = $('#planName'), d = $('#planDetail');
+    if (n) n.textContent = (EDITION === 'free') ? 'FREE' : 'PRO';
+    if (d) d.textContent = ' · up to ' + LIMITS.players + ' players';
+    if (!n) b.textContent = (EDITION === 'free') ? ('FREE · up to ' + LIMITS.players + ' players') : ('PRO · up to ' + LIMITS.players + ' players');
+    b.classList.toggle('pro', EDITION !== 'free');
+  }
+
+  function renderSetup() {
+    var inp = $('#inpSession');
+    if (inp && document.activeElement !== inp) inp.value = state.sessionName;
+    var fm = $('#fmtMixer'), ff = $('#fmtFixed');
+    if (fm && ff) { fm.classList.toggle('on', state.format === 'mixer'); ff.classList.toggle('on', state.format === 'fixed'); fm.setAttribute('aria-pressed', String(state.format === 'mixer')); ff.setAttribute('aria-pressed', String(state.format === 'fixed')); }
+    var vc = $('#valCourts'), vr = $('#valRounds'), vm = $('#valMinutes');
+    if (vc) vc.textContent = state.courts;
+    if (vr) vr.textContent = state.rounds;
+    if (vm) vm.textContent = state.roundMinutes;
+    renderPlayers();
+    renderSettings();
+    renderGenInfo();
+  }
+
+  function renderPlayers() {
+    var box = $('#playerList');
+    if (!box) return;
+    if (!state.players.length) {
+      box.innerHTML = '<div class="empty"><b>No players yet.</b><br>Load the sample night or paste your roster — one name per line.</div>';
+    } else {
+      box.innerHTML = state.players.map(function (p, i) {
+        var extra = window.PROUI ? PROUI.playerCells(p) : '';
+        return '<div class="prow" data-id="' + p.id + '">' +
+          '<span class="pnum">' + (i + 1) + '</span>' +
+          '<input class="pname" type="text" maxlength="28" value="' + esc(p.name) + '" data-act="name" aria-label="Player ' + (i + 1) + ' name">' +
+          extra +
+          '<button type="button" class="pdel" data-act="del" aria-label="Remove ' + esc(p.name) + '">✕</button>' +
+          '</div>';
+      }).join('');
+    }
+    var pc = $('#playerCount');
+    if (pc) {
+      pc.textContent = state.players.length + ' / ' + LIMITS.players;
+      pc.classList.toggle('over', state.players.length >= LIMITS.players);
+    }
+  }
+
+  function renderSettings() {
+    var box = $('#extraSettings');
+    if (!box) return;
+    box.innerHTML = window.PROUI ? PROUI.settingsHTML() : '';
+  }
+
+  function renderGenInfo() {
+    var g = $('#genInfo');
+    if (!g) return;
+    var effCourts = Math.min(state.courts, Math.max(0, Math.floor(state.players.length / 4)));
+    var parts = [];
+    parts.push('<span><b>' + state.players.length + '</b> players</span>');
+    parts.push('<span><b>' + state.courts + '</b> courts' + (state.players.length >= 4 && effCourts < state.courts ? ' (using ' + effCourts + ')' : '') + '</span>');
+    parts.push('<span><b>' + state.rounds + '</b> rounds</span>');
+    parts.push('<span><b>' + state.roundMinutes + '</b> min/round</span>');
+    if (state.format === 'fixed') parts.push('<span>Fixed partners</span>');
+    if (state.schedule.length) parts.push('<span style="color:var(--accent);font-weight:750">Schedule ready</span>');
+    g.innerHTML = parts.join('');
+    var btn = $('#btnGenerate');
+    if (btn) btn.disabled = state.players.length < 4;
+  }
+
+  function clearSchedule(reason) {
+    if (state.schedule.length) {
+      state.schedule = [];
+      curRound = 0;
+      swapSel = null;
+      if (reason) toast(reason);
+    }
+  }
+
+  function setFormat(fmt) {
+    if (state.format === fmt) return;
+    pushUndo();
+    state.format = fmt;
+    clearSchedule(fmt === 'fixed' ? 'Fixed partners selected — pair 1 & 2, 3 & 4… then Generate.' : 'Rotating partners selected — Generate a new schedule.');
+    afterChange();
+  }
+
+  function stepSetting(key, delta) {
+    var lim = LIMITS[key] || 30;
+    var min = key === 'roundMinutes' ? 5 : 1;
+    var nv = state[key] + delta;
+    if (nv > lim) {
+      if (key === 'courts' || key === 'rounds') {
+        var msg = key === 'courts' ? 'The Free edition uses up to 2 courts — Pro schedules up to 8.' : 'The Free edition schedules up to 5 rounds — Pro runs up to 12.';
+        if (limitHit(key, msg)) return;
+      }
+      nv = lim;
+    }
+    nv = Math.max(min, Math.min(lim, nv));
+    if (nv === state[key]) return;
+    pushUndo();
+    state[key] = nv;
+    clearSchedule();
+    afterChange();
+  }
+
+  function addPlayer(name) {
+    if (state.players.length >= LIMITS.players) {
+      if (limitHit('players', 'Free edition holds up to ' + LIMITS.players + ' players — Pro handles up to ' + PR.MAX_PLAYERS + '.')) return false;
+    }
+    state.players.push({ id: newId(), name: name || ('Player ' + (state.players.length + 1)), rating: 0, gender: '', neverSit: false });
+    return true;
+  }
+
+  function removePlayer(id) {
+    var p = PR.playerById(state, id);
+    if (!p) return;
+    pushUndo();
+    state.players = state.players.filter(function (x) { return x.id !== id; });
+    clearSchedule();
+    afterChange();
+    toast('Removed ' + (p.name || 'player'));
+  }
+
+  function applyPaste() {
+    var ta = $('#pasteArea');
+    if (!ta) return;
+    var lines = String(ta.value || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!lines.length) { toast('Paste at least one name — one per line.', true); return; }
+    var parsed = [];
+    lines.forEach(function (line) {
+      var bits = line.split(/[\t,;]+/).map(function (b) { return b.trim(); });
+      var nm = bits[0];
+      if (!nm) return;
+      var rating = 0, gender = '';
+      if (bits[1] && /^[1-5]$/.test(bits[1])) rating = +bits[1];
+      if (bits[2] && (bits[2].toUpperCase() === 'M' || bits[2].toUpperCase() === 'W')) gender = bits[2].toUpperCase();
+      if (bits[1] && /^(m|w|male|female)$/i.test(bits[1])) gender = /^m/i.test(bits[1]) ? 'M' : 'W';
+      if (window.PROUI && bits[2] && /^always$/i.test(bits[2])) { /* parsed below */ }
+      parsed.push({ name: nm.slice(0, 28), rating: window.PROUI ? rating : 0, gender: window.PROUI ? gender : '', neverSit: window.PROUI ? (/^always$/i.test(bits[2] || '') || /^always$/i.test(bits[1] || '')) : false });
+    });
+    if (!parsed.length) { toast('No names found.', true); return; }
+    var room = LIMITS.players - state.players.length;
+    if (room <= 0) {
+      limitHit('players', 'Free edition holds up to ' + LIMITS.players + ' players — Pro handles up to ' + PR.MAX_PLAYERS + '.');
+      return;
+    }
+    var take = parsed.slice(0, room), skipped = parsed.length - take.length;
+    pushUndo();
+    take.forEach(function (p) { state.players.push({ id: newId(), name: p.name, rating: p.rating, gender: p.gender, neverSit: p.neverSit }); });
+    clearSchedule();
+    afterChange();
+    ta.value = '';
+    var pb = $('#pasteBox'); if (pb && !skipped) pb.hidden = true;
+    if (skipped > 0) {
+      toast('Added ' + take.length + ' players · ' + skipped + ' skipped — Free edition holds up to ' + LIMITS.players + '.', true);
+      if (window.FREE) window.FREE.openModal('players');
+    } else {
+      toast('Added ' + take.length + ' players');
+    }
+  }
+
+  function loadSample() {
+    if (!SAMPLE || !SAMPLE.players) return;
+    pushUndo();
+    state.players = SAMPLE.players.map(function (p) {
+      return { id: newId(), name: p[0], rating: p[1] || 0, gender: p[2] || '', neverSit: !!p[3] };
+    });
+    state.courts = SAMPLE.courts;
+    state.rounds = SAMPLE.rounds;
+    state.roundMinutes = SAMPLE.roundMinutes || 12;
+    state.sessionName = SAMPLE.sessionName || state.sessionName;
+    state.format = 'mixer';
+    if (SAMPLE.skillBalance !== undefined) state.skillBalance = !!SAMPLE.skillBalance;
+    if (SAMPLE.mixed !== undefined) state.mixed = !!SAMPLE.mixed;
+    state.schedule = [];
+    curRound = 0; swapSel = null;
+    saveState();
+    renderAll();
+    doGenerate(0, { skipUndo: true });
+    toast('Sample night loaded — ' + SAMPLE.players.length + ' players · ' + SAMPLE.courts + ' courts · ' + SAMPLE.rounds + ' rounds');
+  }
+
+  /* ============================================================
+     GENERATE
+     ============================================================ */
+  function doGenerate(keep, opts) {
+    opts = opts || {};
+    var N = state.players.length;
+    if (N < 4) { toast('Add at least 4 players for doubles.', true); return false; }
+    if (state.format === 'fixed' && N % 2 !== 0) { toast('Fixed partners needs an even number of players — add or remove one.', true); return false; }
+    if (!opts.skipUndo) pushUndo();
+    var rules = window.PROUI ? PROUI.rules() : {};
+    var sched = PR.generateSchedule(state, rules, keep || 0);
+    if (!sched.length) { toast('Could not generate a schedule — check players and courts.', true); return false; }
+    state.schedule = sched;
+    keep = Math.max(0, Math.min(keep || 0, sched.length - 1));
+    curRound = keep;
+    swapSel = null;
+    saveState();
+    renderAll();
+    var st = PR.computeStats(state);
+    var msg = (keep > 0)
+      ? 'Rebuilt from round ' + (keep + 1) + ' — rounds 1–' + keep + ' kept · score ' + st.score
+      : 'Schedule ready — ' + sched.length + ' rounds · ' + st.courts + ' courts · score ' + st.score;
+    toast(msg);
+    showTab('rounds');
+    renderRounds();
+    return true;
+  }
+
+  /* ============================================================
+     ROUNDS
+     ============================================================ */
+  function chipHTML(id, idx, bench) {
+    var p = PR.playerById(state, id) || { name: '?' };
+    var sel = swapSel && swapSel.idx === idx && swapSel.id === id;
+    var rk = (window.PROUI && p.rating > 0) ? '<span class="rk">★' + p.rating + '</span>' : '';
+    return '<button type="button" class="pchip' + (bench ? ' benchchip' : '') + (sel ? ' sel' : '') + '" data-act="swap" data-id="' + id + '" aria-pressed="' + (sel ? 'true' : 'false') + '"><span class="nm">' + esc(p.name || '?') + '</span>' + rk + '</button>';
+  }
+
+  function roundBlockHTML(rd, idx) {
+    var html = '<div class="roundtitle"><h3>Round ' + (idx + 1) + ' <span class="rhint">of ' + state.schedule.length + ' · ' + state.roundMinutes + ' min per round</span></h3>' +
+      '<span class="rhint">Tap a player, then another, to swap them</span>' +
+      (window.PROUI ? PROUI.roundActionsHTML(idx) : '') + '</div>';
+    html += '<div class="rnd-courts">';
+    rd.courts.forEach(function (c) {
+      var avg = teamAvgText(c);
+      html += '<div class="court">' +
+        '<div class="court-h"><span>Court ' + c.court + '</span>' + (avg ? '<span class="cteam">' + esc(avg) + '</span>' : '') + '</div>' +
+        '<div class="teams">' +
+        '<div class="team"><span class="team-l">Team 1</span>' + chipHTML(c.a[0], idx) + chipHTML(c.a[1], idx) + '</div>' +
+        '<span class="vs">VS</span>' +
+        '<div class="team"><span class="team-l">Team 2</span>' + chipHTML(c.b[0], idx) + chipHTML(c.b[1], idx) + '</div>' +
+        '</div></div>';
+    });
+    html += '</div>';
+    if (rd.byes && rd.byes.length) {
+      html += '<div class="bench"><span class="blabel">Bench · sitting out</span>' + rd.byes.map(function (id) { return chipHTML(id, idx, true); }).join('') + '</div>';
+    } else {
+      html += '<div class="bench empty-bench"><span class="blabel">Bench</span> Everyone plays this round — no sit-outs.</div>';
+    }
+    return html;
+  }
+
+  function renderRounds() {
+    var pills = $('#roundPills'), body = $('#roundBody'), sub = $('#roundsSub');
+    var btnRegen = $('#btnRegen'), btnPrint = $('#btnPrintRound'), nav = $('#roundNav');
+    if (!pills || !body) return;
+    if (!state.schedule.length) {
+      pills.innerHTML = '';
+      if (sub) sub.textContent = state.players.length ? (state.players.length + ' players · ' + state.courts + ' courts · ' + state.rounds + ' rounds — press Generate on 1 · Setup') : 'Add players on 1 · Setup first.';
+      body.innerHTML = '<div class="empty" style="padding:34px 16px"><b>No schedule yet.</b><br>Set up your players on <b>1 · Setup</b> and press “Generate schedule”.<br><br><button type="button" class="btn primary" data-goto="setup">Go to Setup →</button></div>';
+      if (btnRegen) btnRegen.disabled = true;
+      if (btnPrint) btnPrint.disabled = true;
+      if (nav) nav.hidden = true;
+      return;
+    }
+    clampRoundIdx();
+    var rd = state.schedule[curRound];
+    if (sub) sub.textContent = state.players.length + ' players · ' + rd.courts.length + ' courts · ' + state.schedule.length + ' rounds · ' + state.roundMinutes + ' min';
+    pills.innerHTML = state.schedule.map(function (r, i) {
+      return '<button type="button" class="rpill' + (i === curRound ? ' on' : '') + '" data-round="' + i + '" aria-current="' + (i === curRound ? 'true' : 'false') + '">R' + (i + 1) + '</button>';
+    }).join('');
+    body.innerHTML = roundBlockHTML(rd, curRound);
+    if (btnRegen) btnRegen.disabled = false;
+    if (btnPrint) btnPrint.disabled = false;
+    if (nav) {
+      nav.hidden = false;
+      var lbl = $('#roundNavLabel');
+      if (lbl) lbl.textContent = 'Round ' + (curRound + 1) + ' of ' + state.schedule.length;
+      var prev = $('#btnPrevRound'), next = $('#btnNextRound');
+      if (prev) prev.disabled = curRound <= 0;
+      if (next) next.disabled = curRound >= state.schedule.length - 1;
+    }
+  }
+
+  function swapIds(rd, a, b) {
+    function sw(x) { return x === a ? b : (x === b ? a : x); }
+    rd.courts.forEach(function (c) { c.a = c.a.map(sw); c.b = c.b.map(sw); });
+    rd.byes = (rd.byes || []).map(sw);
+  }
+
+  function onChipClick(idx, id) {
+    if (swapSel && swapSel.idx === idx && swapSel.id === id) { swapSel = null; renderRounds(); return; }
+    if (!swapSel || swapSel.idx !== idx) { swapSel = { idx: idx, id: id }; renderRounds(); return; }
+    var fromId = swapSel.id;
+    var fromName = nameOf(fromId), toName = nameOf(id);
+    pushUndo();
+    swapIds(state.schedule[idx], fromId, id);
+    swapSel = null;
+    afterChange();
+    toast('Swapped ' + fromName + ' ↔ ' + toName);
+  }
+
+  function selectRound(i) {
+    if (i < 0 || i >= state.schedule.length) return;
+    curRound = i;
+    swapSel = null;
+    renderRounds();
+  }
+
+  function printCurrentRound() {
+    if (!state.schedule.length) { toast('Generate a schedule first.', true); return; }
+    var rd = state.schedule[curRound];
+    var root = $('#printRoot');
+    root.innerHTML = PR.roundSheetHTML(state, rd, curRound);
+    try { window.print(); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- shared printable round sheet (basic print + Pro court sheets) ---------- */
+  PR.roundSheetHTML = function (st, rd, idx) {
+    var total = (st.schedule || []).length;
+    var html = '<div class="pr-round"><div class="pr-round-h"><span>Round ' + (idx + 1) + '</span><span class="rr">' + (idx + 1) + ' of ' + total + ' · ' + st.roundMinutes + ' min</span></div><div class="pr-courts">';
+    rd.courts.forEach(function (c) {
+      html += '<div class="pr-court"><div class="pr-court-h">Court ' + c.court + '</div><div class="pr-teams">' +
+        '<div class="pr-team"><span class="lbl">Team 1</span><b>' + esc(namesPair(c.a)) + '</b></div>' +
+        '<span class="pr-vs">VS</span>' +
+        '<div class="pr-team"><span class="lbl">Team 2</span><b>' + esc(namesPair(c.b)) + '</b></div>' +
+        '</div></div>';
+    });
+    html += '</div>';
+    if (rd.byes && rd.byes.length) html += '<div class="pr-bench">Bench / sitting out: <b>' + esc(namesList(rd.byes)) + '</b></div>';
+    else html += '<div class="pr-bench">No sit-outs this round.</div>';
+    html += '</div>';
+    return html;
+  };
+
+  /* ============================================================
+     FAIRNESS
+     ============================================================ */
+  function ringHTML(score) {
+    var r = 56, c = 2 * Math.PI * r;
+    var off = c * (1 - Math.max(0, Math.min(100, score)) / 100);
+    return '<div class="ring"><svg viewBox="0 0 136 136" width="136" height="136" aria-hidden="true">' +
+      '<circle class="rbg" cx="68" cy="68" r="' + r + '" fill="none" stroke-width="11"/>' +
+      '<circle class="rfg" cx="68" cy="68" r="' + r + '" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+      '</svg><div class="num"><b>' + score + '</b><span>OF 100</span></div></div>';
+  }
+  function fairLabel(s) {
+    if (s >= 90) return 'Excellent night';
+    if (s >= 75) return 'Fair & balanced';
+    if (s >= 60) return 'Good — a few repeats';
+    return 'Needs a tweak';
+  }
+  function barRow(label, val, max) {
+    var pct = Math.round(Math.max(0, Math.min(1, val / max)) * 100);
+    return '<div class="bar-row"><span class="bl">' + label + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span class="bv">' + val + '/' + max + '</span></div>';
+  }
+
+  function renderFairness() {
+    var box = $('#fairnessBody');
+    if (!box) return;
+    if (!state.schedule.length) {
+      box.innerHTML = '<div class="panel"><div class="empty" style="padding:34px 16px"><b>Nothing to score yet.</b><br>Generate a schedule first — this tab scores partner freshness, opponent variety, court time and sit-out balance.<br><br><button type="button" class="btn primary" data-goto="rounds">Go to Rounds →</button></div></div>';
+      return;
+    }
+    var st = PR.computeStats(state);
+    var fixed = state.format === 'fixed';
+    var html = '<div class="panel"><div class="fair-hero">' + ringHTML(st.score) +
+      '<div><div class="fair-title">' + fairLabel(st.score) + '</div>' +
+      '<div class="fair-sub">' + st.players + ' players · ' + st.courts + ' courts · ' + st.rounds + ' rounds' + (st.rounds ? ' · ' + (st.totalGames) + ' court slots played' : '') + '</div>' +
+      '<div class="bars">' +
+      barRow('Court time', st.parts.play, 30) +
+      (fixed ? barRow('Partners (fixed)', st.parts.partner, 30) : barRow('Partner freshness', st.parts.partner, 30)) +
+      barRow('Opponent variety', st.parts.opp, 30) +
+      barRow('Sit-out balance', st.parts.rest, 10) +
+      '</div></div></div>';
+
+    html += '<div class="stats">' +
+      '<div class="stat"><div class="sl">Players</div><b>' + st.players + '</b><small>' + st.courts + ' courts</small></div>' +
+      '<div class="stat"><div class="sl">Games per player</div><b>' + st.gamesMin + '–' + st.gamesMax + '</b><small>' + st.totalGames + ' court slots</small></div>' +
+      '<div class="stat"><div class="sl">Bench rounds</div><b>' + st.byesMin + '–' + st.byesMax + '</b><small>per player</small></div>' +
+      '<div class="stat"><div class="sl">Repeat partners</div><b>' + st.partnerRepeats + '</b><small>' + (fixed ? 'fixed pairs' : 'pairs met again') + '</small></div>' +
+      '<div class="stat"><div class="sl">Repeat opponents</div><b>' + st.oppRepeats + '</b><small>' + st.oppPairs + ' pairs met</small></div>' +
+      '</div>';
+
+    html += '<div class="alerts">' + st.alerts.map(function (a) {
+      var icon = a.level === 'ok' ? '✓' : (a.level === 'red' ? '!' : '•');
+      var cls = a.level === 'ok' ? ' ok' : (a.level === 'red' ? ' red' : '');
+      return '<div class="alert' + cls + '"><span class="ai">' + icon + '</span><span>' + esc(a.text) + '</span></div>';
+    }).join('') + '</div>';
+
+    html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="l">Player</th>' +
+      (window.PROUI ? '<th>Rating</th>' : '') +
+      '<th>Games</th><th>Bench</th><th>Partners</th><th>Opponents</th><th>Repeat partners</th><th>Repeat opponents</th></tr></thead><tbody>' +
+      st.perPlayer.map(function (p) {
+        var repP = (!fixed && p.partnerRepeats > 0) ? 'bad' : 'good';
+        return '<tr><td class="l"><b>' + esc(p.name) + '</b>' + (p.neverSit && window.PROUI ? ' <span class="hint">· always</span>' : '') + '</td>' +
+          (window.PROUI ? '<td>' + (p.rating ? '★' + p.rating : '—') + '</td>' : '') +
+          '<td class="' + (p.games === st.gamesMin && st.gamesMax !== st.gamesMin ? 'bad' : '') + '">' + p.games + '</td>' +
+          '<td>' + p.byes + '</td>' +
+          '<td>' + p.uniquePartners + '</td>' +
+          '<td>' + p.uniqueOpponents + '</td>' +
+          '<td class="' + (fixed ? '' : repP) + '">' + (fixed ? '—' : p.partnerRepeats) + '</td>' +
+          '<td class="' + (p.opponentRepeats > 0 ? 'bad' : 'good') + '">' + p.opponentRepeats + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    if (window.PROUI) html += PROUI.matrixHTML(st);
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  /* ============================================================
+     EVENTS / BOOT
+     ============================================================ */
+  function bindStatic() {
+    $('#btnTheme').addEventListener('click', toggleTheme);
+    $('#btnUndo').addEventListener('click', undo);
+    $('#btnRedo').addEventListener('click', redo);
+
+    document.addEventListener('click', function (e) {
+      var el;
+      if ((el = e.target.closest('.tab[data-tab]'))) { tabClick(el.getAttribute('data-tab')); return; }
+      if ((el = e.target.closest('[data-goto]'))) { tabClick(el.getAttribute('data-goto')); return; }
+    });
+
+    /* setup inputs */
+    var inpSession = $('#inpSession');
+    inpSession.addEventListener('focus', function () { pendingSnap = snapshot(); });
+    inpSession.addEventListener('input', function () { state.sessionName = inpSession.value.slice(0, 48) || 'Club Night'; saveState(); });
+    inpSession.addEventListener('change', function () {
+      if (pendingSnap && pendingSnap !== snapshot()) { undoStack.push(pendingSnap); if (undoStack.length > UNDO_LIMIT) undoStack.shift(); redoStack.length = 0; }
+      pendingSnap = null; afterChange();
+    });
+
+    $('#segFormat').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-fmt]');
+      if (b) setFormat(b.getAttribute('data-fmt'));
+    });
+
+    $$('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () { stepSetting(b.getAttribute('data-step'), +b.getAttribute('data-delta')); });
+    });
+
+    $('#btnSample').addEventListener('click', loadSample);
+    $('#btnPasteToggle').addEventListener('click', function () { var pb = $('#pasteBox'); pb.hidden = !pb.hidden; if (!pb.hidden) $('#pasteArea').focus(); });
+    $('#btnApplyPaste').addEventListener('click', applyPaste);
+    $('#btnAddPlayer').addEventListener('click', function () {
+      if (state.players.length >= LIMITS.players) { limitHit('players', 'Free edition holds up to ' + LIMITS.players + ' players — Pro handles up to ' + PR.MAX_PLAYERS + '.'); return; }
+      pushUndo();
+      addPlayer();
+      clearSchedule();
+      afterChange();
+      var inputs = $$('#playerList .pname');
+      if (inputs.length) { inputs[inputs.length - 1].focus(); inputs[inputs.length - 1].select(); }
+    });
+
+    /* player list delegation */
+    var plist = $('#playerList');
+    plist.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      var row = b.closest('.prow');
+      var id = row ? row.getAttribute('data-id') : '';
+      if (act === 'del') { removePlayer(id); return; }
+      if (window.PROUI && PROUI.playerAction(act, id, b)) return;
+    });
+    plist.addEventListener('change', function (e) {
+      var t = e.target;
+      var act = t.getAttribute && t.getAttribute('data-act');
+      var row = t.closest('.prow');
+      var id = row ? row.getAttribute('data-id') : '';
+      if (act === 'name') {
+        var p = PR.playerById(state, id);
+        if (!p) return;
+        var nv = String(t.value || '').trim().slice(0, 28) || ('Player ' + (state.players.indexOf(p) + 1));
+        if (nv === p.name) return;
+        if (pendingSnap) { undoStack.push(pendingSnap); if (undoStack.length > UNDO_LIMIT) undoStack.shift(); redoStack.length = 0; }
+        pendingSnap = null;
+        p.name = nv;
+        afterChange();
+        return;
+      }
+      if (window.PROUI && PROUI.playerChange && PROUI.playerChange(act, id, t)) return;
+    });
+    plist.addEventListener('focusin', function (e) {
+      if (e.target.classList && e.target.classList.contains('pname')) pendingSnap = snapshot();
+    });
+
+    /* generate */
+    $('#btnGenerate').addEventListener('click', function () { doGenerate(0); });
+
+    /* rounds */
+    $('#roundPills').addEventListener('click', function (e) {
+      var b = e.target.closest('.rpill');
+      if (b) selectRound(+b.getAttribute('data-round'));
+    });
+    $('#roundBody').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'swap') { onChipClick(curRound, b.getAttribute('data-id')); return; }
+      if (window.PROUI && PROUI.roundAction && PROUI.roundAction(act, b)) return;
+    });
+    $('#btnRegen').addEventListener('click', function () { doGenerate(0); });
+    $('#btnPrintRound').addEventListener('click', printCurrentRound);
+    $('#btnPrevRound').addEventListener('click', function () { selectRound(curRound - 1); });
+    $('#btnNextRound').addEventListener('click', function () { selectRound(curRound + 1); });
+
+    /* keyboard undo / redo */
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName || '').toUpperCase();
+      var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+      if (typing) return;
+      var mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      var k = (e.key || '').toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+    });
+  }
+
+  function renderAll() {
+    renderHeaderBadge();
+    renderSetup();
+    renderRounds();
+    renderFairness();
+    if (window.PROUI && PROUI.refresh) PROUI.refresh();
+  }
+
+  function boot() {
+    var saved = loadState();
+    state = normalizeState(saved || defaultState());
+    var theme = 'dark';
+    try { theme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { /* ignore */ }
+    applyTheme(theme === 'light' ? 'light' : 'dark');
+    bindStatic();
+    if (window.PROUI && PROUI.init) PROUI.init();
+    renderAll();
+    showTab('setup');
+    syncUndoButtons();
+    document.documentElement.setAttribute('data-ready', '1');
+  }
+
+  /* public hooks for edition scripts + automated checks */
+  window.APP = {
+    state: function () { return state; },
+    setState: function (s) { state = normalizeState(s); },
+    snapshot: snapshot,
+    pushUndo: pushUndo,
+    afterChange: afterChange,
+    saveState: saveState,
+    toast: toast,
+    esc: esc,
+    nameOf: nameOf,
+    namesPair: namesPair,
+    namesList: namesList,
+    showTab: showTab,
+    tabClick: tabClick,
+    curRound: function () { return curRound; },
+    selectRound: selectRound,
+    doGenerate: doGenerate,
+    renderAll: renderAll,
+    renderRounds: renderRounds,
+    renderFairness: renderFairness,
+    undoTarget: function () { return undoStack; }
+  };
+  window.PRAPP = {
+    edition: EDITION,
+    limits: LIMITS,
+    state: function () { return state; },
+    stats: function () { return PR.computeStats(state); },
+    undo: undo,
+    redo: redo
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script>
+/* ============================================================
+   PickleRotate Free — upgrade modal (no dead links)
+   ============================================================ */
+(function () {
+  'use strict';
+  var modal = document.getElementById('modal');
+  var lastFocus = null;
+
+  var LEADS = {
+    players: 'The Free edition holds up to 8 players. PickleRotate Pro handles up to 64 players on 8 courts — one single HTML file, yours forever.',
+    courts: 'The Free edition uses up to 2 courts. Pro schedules up to 8 courts and 12 rounds at once.',
+    rounds: 'The Free edition schedules up to 5 rounds. Pro runs up to 12 rounds per session.',
+    print: 'Print & Kit is part of PickleRotate Pro: court sheets pack, player × round grid, cut-out player cards, session report, sign-in & payment sheet, player notice and run-sheet checklist — plus CSV export, JSON backup and a saved session library.',
+    top: 'PickleRotate Pro is a one-time $29 purchase: up to 64 players, 8 courts and 12 rounds, skill & mixed balancing, the full print kit, CSV/JSON and a session library. No subscription, no account, no upload.'
+  };
+
+  function openModal(reason) {
+    var lead = document.getElementById('modalLead');
+    if (lead) lead.textContent = LEADS[reason] || LEADS.top;
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var btn = modal.querySelector('[data-modal="cancel"]');
+    if (btn) btn.focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+  }
+  function onPrintTab() { openModal('print'); }
+
+  document.addEventListener('click', function (e) {
+    var up = e.target.closest ? e.target.closest('[data-upgrade]') : null;
+    if (up) { openModal(up.getAttribute('data-upgrade') || 'top'); return; }
+    if (e.target.closest && e.target.closest('[data-modal="cancel"]')) { closeModal(); return; }
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  var top = document.getElementById('btnUpgradeTop');
+  if (top) top.addEventListener('click', function () { openModal('top'); });
+
+  /* Store link: only becomes a real link when UPGRADE_URL is set to an https URL. */
+  var url = (typeof window.UPGRADE_URL === 'string') ? window.UPGRADE_URL : '';
+  if (/^https:\/\/\S+$/i.test(url)) {
+    var note = document.getElementById('modalStoreNote');
+    if (note) {
+      note.outerHTML = '<a class="upcta" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">Get PickleRotate Pro — $29 →</a>';
+    }
+  }
+
+  window.FREE = { openModal: openModal, closeModal: closeModal, onPrintTab: onPrintTab };
+})();
+
+</script>
+</body>
+</html>
