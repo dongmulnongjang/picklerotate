@@ -576,11 +576,11 @@ td.pr-bye, .pr-bye{color:#b45400;font-weight:850;font-size:9.5px;letter-spacing:
       <div class="pricebox">
         <div class="price"><b>$0</b><span>Free edition — what you have now</span>
           <ul><li>Up to 8 players · 2 courts · 5 rounds</li><li>Fair rotation, swap, fairness score</li><li>Print this round · undo / redo</li></ul></div>
-        <div class="price hl"><b>$29</b><span>Pro · one-time · no subscription</span>
+        <div class="price hl"><b>$19</b><span>Pro · one-time · no subscription</span>
           <ul><li>Up to 64 players · 8 courts · 12 rounds</li><li>Skill balancing · mixed doubles</li><li>Full print kit · CSV / JSON · sessions</li></ul></div>
       </div>
       <button type="button" class="btn primary big block" data-upgrade="about">See what Pro includes →</button>
-      <p class="note">One HTML file, yours forever. No account, no upload, no analytics. PickleRotate Pro ($29 one-time) is available on Gumroad — press the button below for details.</p>
+      <p class="note">One HTML file, yours forever. No account, no upload, no analytics. PickleRotate Pro ($19 one-time) is available on Gumroad — press the button below for details.</p>
     </div>
   </div>
   <div class="panel">
@@ -606,7 +606,7 @@ td.pr-bye, .pr-bye{color:#b45400;font-weight:850;font-size:9.5px;letter-spacing:
 <div id="modal" class="modal" hidden>
   <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-x" data-modal="cancel" aria-label="Close">✕</button>
-    <div class="up-kicker">PICKLEROTATE PRO · ONE-TIME $29</div>
+    <div class="up-kicker">PICKLEROTATE PRO · ONE-TIME $19</div>
     <h3 id="modalTitle">Unlock the full club kit</h3>
     <p class="up-sub" id="modalLead"></p>
     <ul class="up-list">
@@ -616,9 +616,9 @@ td.pr-bye, .pr-bye{color:#b45400;font-weight:850;font-size:9.5px;letter-spacing:
       <li><strong>Print &amp; PDF kit</strong> — court sheets, player grid, player cards, session report, sign-in &amp; payment sheet, player notice, run-sheet checklist</li>
       <li><strong>CSV export, JSON backup / restore</strong> and a saved session library</li>
     </ul>
-    <div class="up-price"><b>$29</b><span>one-time · no subscription · yours forever</span></div>
+    <div class="up-price"><b>$19</b><span>one-time · no subscription · yours forever</span></div>
     <div class="up-actions">
-      <span class="up-note" id="modalStoreNote">PickleRotate Pro — $29 one-time on Gumroad.</span>
+      <span class="up-note" id="modalStoreNote">PickleRotate Pro — $19 one-time on Gumroad.</span>
       <button type="button" class="btn" data-modal="cancel">Not now</button>
     </div>
     <p class="up-fine">No signup · No upload · Works offline — one HTML file. The Free edition stays free for up to 8 players, 2 courts and 5 rounds.</p>
@@ -2012,7 +2012,7 @@ var SAMPLE = {
     courts: 'The Free edition uses up to 2 courts. Pro schedules up to 8 courts and 12 rounds at once.',
     rounds: 'The Free edition schedules up to 5 rounds. Pro runs up to 12 rounds per session.',
     print: 'Print & Kit is part of PickleRotate Pro: court sheets pack, player × round grid, cut-out player cards, session report, sign-in & payment sheet, player notice and run-sheet checklist — plus CSV export, JSON backup and a saved session library.',
-    top: 'PickleRotate Pro is a one-time $29 purchase: up to 64 players, 8 courts and 12 rounds, skill & mixed balancing, the full print kit, CSV/JSON and a session library. No subscription, no account, no upload.'
+    top: 'PickleRotate Pro is a one-time $19 purchase: up to 64 players, 8 courts and 12 rounds, skill & mixed balancing, the full print kit, CSV/JSON and a session library. No subscription, no account, no upload.'
   };
 
   function openModal(reason) {
@@ -2049,7 +2049,7 @@ var SAMPLE = {
   if (/^https:\/\/\S+$/i.test(url)) {
     var note = document.getElementById('modalStoreNote');
     if (note) {
-      note.outerHTML = '<a class="upcta" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">Get PickleRotate Pro — $29 →</a>';
+      note.outerHTML = '<a class="upcta" href="' + url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">Get PickleRotate Pro — $19 →</a>';
     }
   }
 

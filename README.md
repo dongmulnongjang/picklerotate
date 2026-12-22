@@ -7,7 +7,7 @@ PickleRotate is a single offline HTML file for pickleball club organisers, open-
 - **No login. No upload. No subscription.** Everything runs in your browser tab.
 - **Works offline** — one HTML file, no external scripts, fonts, trackers or network calls.
 - **Free edition: up to 8 players, 2 courts, 5 rounds.**
-- **[PickleRotate Pro](https://csjcreative3.gumroad.com/l/picklerotate) — $29 one-time:** up to 64 players, 8 courts, 12 rounds, skill & mixed balancing, 8 printable reports, CSV export, JSON backup / restore and a saved session library.
+- **[PickleRotate Pro](https://csjcreative3.gumroad.com/l/picklerotate) — $19 one-time:** up to 64 players, 8 courts, 12 rounds, skill & mixed balancing, 8 printable reports, CSV export, JSON backup / restore and a saved session library.
 
 > Live demo (GitHub Pages): `https://dongmulnongjang.github.io/picklerotate/`
 > Local: download `index.html` and double-click it. That's it.
@@ -65,7 +65,7 @@ Paste one name per line. In Pro you can also paste `Name, 4, M` (rating 1–5, g
 
 ## Free vs Pro
 
-| | Free | Pro — $29 one-time |
+| | Free | Pro — $19 one-time |
 |---|---|---|
 | Players · courts · rounds | 8 · 2 · 5 | 64 · 8 · 12 |
 | Fair rotation engine · swap · fairness score | ✓ | ✓ |
@@ -96,7 +96,7 @@ PickleRotate is a planning aid for club organisers. It is not affiliated with US
 3. Repository **Settings → Pages → Deploy from a branch → `main` / `/ (root)` → Save**.
 4. Your free edition is live at `https://dongmulnongjang.github.io/picklerotate/`.
 
-The Gumroad product URL is set in **one place**: the `var UPGRADE_URL = 'https://csjcreative3.gumroad.com/l/picklerotate';` line inside `index.html` (it turns the upgrade modal's note into a real “Get PickleRotate Pro — $29 →” button). The Free edition ships with no dead links.
+The Gumroad product URL is set in **one place**: the `var UPGRADE_URL = 'https://csjcreative3.gumroad.com/l/picklerotate';` line inside `index.html` (it turns the upgrade modal's note into a real “Get PickleRotate Pro — $19 →” button). The Free edition ships with no dead links.
 
 ## Files
 
